@@ -135,12 +135,15 @@ def generer_scenario(titres_vus, stars_data):
                 "texte_fr": "Décision finale de la VAR : carton rouge direct pour le pigeon qui a déconcentré l'attaquant !",
                 "bruitage": "sifflet",
             },
-        ],
+                ],
     }
-    async def _synthetiser_voix(texte, voix_key, chemin_mp3):
+
+
+async def _synthetiser_voix(texte, voix_key, chemin_mp3):
     voix_id = VOIX_FR.get(voix_key, VOIX_FR["narrateur"])
     communicate = edge_tts.Communicate(texte, voix_id, rate="+5%")
     await communicate.save(chemin_mp3)
+
 
 
 def obtenir_duree(fichier):
