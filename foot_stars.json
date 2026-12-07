@@ -1,47 +1,78 @@
 {
   "equipes": {
     "Real Madrid": {
-      "maillot": "wearing white football jersey with gold and black stripes, white shorts",
-      "stade": "huge white modern stadium filled with cheering fans",
+      "maillot": "white football jersey with gold and black stripes, white shorts, royal crown emblem style",
       "stars": [
         "Vinicius Junior caricature with curly short hair, big joyful grin, exaggerated expressive face",
         "Kylian Mbappe caricature with shaved head, goatee beard, arms crossed smug smile",
         "Jude Bellingham caricature with short fade haircut, arms spread wide celebrating",
-        "Carlo Ancelotti caricature coach with silver hair, one raised eyebrow, wearing dark suit"
+        "Carlo Ancelotti caricature coach with silver hair, one raised eyebrow, dark suit"
       ]
     },
     "FC Barcelone": {
-      "maillot": "wearing blue and dark red vertical striped football jersey, blue shorts",
-      "stade": "massive blue and red stadium under bright floodlights",
+      "maillot": "blue and dark red vertical striped football jersey, blue shorts",
       "stars": [
-        "Lamine Yamal caricature young teenager with curly black hair and braces, cheeky smile",
+        "Lamine Yamal caricature young teenager with curly black hair, cheeky wide smile",
         "Robert Lewandowski caricature with sharp jawline, neat brown hair, serious face",
-        "Hansi Flick caricature coach with short grey hair, glasses, shouting tactical instructions"
+        "Raphinha caricature with short bleached hair, intense determined look",
+        "Hansi Flick caricature coach with short grey hair, glasses, shouting tactics"
       ]
     },
     "Manchester City": {
-      "maillot": "wearing sky blue football jersey, white shorts",
-      "stade": "modern sky blue football stadium",
+      "maillot": "sky blue football jersey, white shorts",
       "stars": [
         "Erling Haaland caricature giant viking with long blonde ponytail hair, funny fierce face",
         "Pep Guardiola caricature bald coach with grey beard, scratching his head intensely"
       ]
     },
+    "Arsenal": {
+      "maillot": "bright red football jersey with white sleeves, white shorts",
+      "stars": [
+        "Bukayo Saka caricature with short fade haircut, big friendly smile",
+        "Mikel Arteta caricature coach with thick neat black hair, gesturing wildly on touchline"
+      ]
+    },
+    "Liverpool": {
+      "maillot": "all red football jersey and red shorts",
+      "stars": [
+        "Mohamed Salah caricature with curly hair and thick beard, triumphant smile",
+        "Arne Slot caricature bald coach with calm mischievous grin"
+      ]
+    },
     "PSG": {
-      "maillot": "wearing dark navy blue football jersey with central red and white stripe",
-      "stade": "Parisian night football stadium with bright lights",
+      "maillot": "dark navy blue football jersey with central red and white vertical stripe",
       "stars": [
         "Ousmane Dembele caricature with short black hair, surprised wide eyes, dribbling fast",
-        "Luis Enrique caricature coach with grey hair, intense expression, wearing tracksuit"
+        "Luis Enrique caricature coach with grey hair, intense expression, tracksuit"
+      ]
+    },
+    "Bayern Munich": {
+      "maillot": "crimson red football jersey with dark red stripes, red shorts",
+      "stars": [
+        "Harry Kane caricature with neat blonde hair, strong chin, focused expression",
+        "Vincent Kompany caricature bald muscular coach shouting encouragement"
+      ]
+    },
+    "Inter Milan": {
+      "maillot": "black and royal blue vertical striped football jersey, black shorts",
+      "stars": [
+        "Lautaro Martinez caricature with sharp haircut, fierce bull celebration face",
+        "Simone Inzaghi caricature coach with slicked dark hair, screaming on sideline"
+      ]
+    },
+    "Manchester United": {
+      "maillot": "bright red football jersey with white collar, white shorts",
+      "stars": [
+        "Bruno Fernandes caricature with short dark hair, goatee, complaining dramatically to referee",
+        "Ruben Amorim caricature young coach with neat dark beard, stressed look"
       ]
     },
     "Al-Nassr & Inter Miami": {
-      "maillot": "wearing bright yellow and blue football jersey or bright pink football jersey",
-      "stade": "packed evening football arena",
+      "maillot": "bright yellow and blue football jersey or bright pink football jersey",
       "stars": [
         "Cristiano Ronaldo caricature with sharp slicked hair, muscular neck, iconic Siuu celebration scream",
         "Lionel Messi caricature short stature with neat beard and brown hair, calm smirk"
       ]
     }
   }
-}
+  
