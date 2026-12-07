@@ -1,329 +1,354 @@
 import os
 import json
+import time
 import random
 import asyncio
 import subprocess
 import urllib.parse
 import requests
 import edge_tts
-from PIL import Image, ImageDraw, ImageFont
 import imageio_ffmpeg
-os.makedirs("/tmp/bin", exist_ok=True)
-if not os.path.exists("/tmp/bin/ffmpeg"):
-    os.symlink(imageio_ffmpeg.get_ffmpeg_exe(), "/tmp/bin/ffmpeg")
-os.environ["PATH"] = "/tmp/bin" + os.pathsep + os.environ["PATH"]
-PAGE_ID = os.environ.get("FB_COMEDIE_PAGE_ID")
-PAGE_TOKEN = os.environ.get("FB_COMEDIE_PAGE_TOKEN")
-FICHIER_MEMOIRE = "videos_vues.json"
-VOIX = {
-    "P1": {"voix": "fr-FR-HenriNeural", "rate": "+5%", "pitch": "+0Hz", "couleur": "yellow"},
-    "P2": {"voix": "fr-FR-DeniseNeural", "rate": "+8%", "pitch": "+4Hz", "couleur": "cyan"},
-    "P3": {"voix": "fr-FR-RemyMultilingualNeural", "rate": "+6%", "pitch": "-4Hz", "couleur": "white"},
+from huggingface_hub import InferenceClient
+
+FFMPEG_BIN = imageio_ffmpeg.get_ffmpeg_exe()
+FB_PAGE_ID = os.environ.get("FB_COMEDIE_PAGE_ID", "").strip()
+FB_PAGE_TOKEN = os.environ.get("FB_COMEDIE_PAGE_TOKEN", "").strip()
+HF_TOKEN = os.environ.get("HF_TOKEN", "").strip()
+
+MEMOIRE_FILE = "videos_vues.json"
+STARS_FILE = "foot_stars.json"
+WORK_DIR = "tmp_video"
+os.makedirs(WORK_DIR, exist_ok=True)
+
+VOIX_FR = {
+    "narrateur": "fr-FR-HenriNeural",
+    "perso1": "fr-FR-DeniseNeural",
+    "perso2": "fr-FR-RemyMultilingualNeural",
 }
 
-THEMES_IA = [
-    {"categorie": "foot", "sujet": "une parodie délirante dans un vestiaire avant un match décisif avec un coach colérique, un joueur star capricieux et un remplaçant maladroit"},
-    {"categorie": "foot", "sujet": "un match de football fou où l'arbitre utilise la VAR et son sifflet pour des détails totalement ridicules"},
-    {"categorie": "foot", "sujet": "une négociation de transfert mercato absurde entre un président de club radin, une star du foot et son agent"},
-    {"categorie": "foot", "sujet": "une conférence de presse de football hilarante où un entraîneur invente des excuses incroyables après un but gag"},
-    {"categorie": "vie", "sujet": "une scène comique à la maison quand le Wi-Fi coupe pendant 5 secondes et que toute la famille panique"},
-    {"categorie": "vie", "sujet": "un quiproquo absurde chez le médecin ou à l'hôpital pour un bobo minuscule transformé en drame"},
-    {"categorie": "vie", "sujet": "une scène hilarante dans un taxi ou un bus bondé avec un chauffeur philosophe et deux passagers pressés"},
-    {"categorie": "vie", "sujet": "une dispute comique au restaurant ou au supermarché à cause d'une addition ou d'une promotion ridicule"},
-    {"categorie": "vie", "sujet": "un contrôle de police ou un examen de permis de conduire complètement catastrophique mais très drôle"},
-    {"categorie": "vie", "sujet": "une scène comique à l'école ou au bureau entre un élève ou employé très paresseux et un responsable à bout de nerfs"}
+MODELES_VIDEO_HF = [
+    "Wan-AI/Wan2.1-T2V-14B",
+    "Lightricks/LTX-Video",
+    "tencent/HunyuanVideo",
 ]
 
-SKETCHS_SECOURS = [
-    {
-        "categorie": "foot",
-        "titre": "L'arbitre, le plongeon et la VAR au ralenti ! 😂⚽",
-        "hashtags": "#Football #HumourFoot #CartoonFootAndBean #Comedie #ReelsFR",
-        "scenes": [
-            {"locuteur": "P1", "sfx": "sifflet", "texte": "Monsieur l'arbitre, il m'a à peine effleuré le lacet et il crie comme s'il avait perdu une jambe !", "prompt": "2D funny cartoon caricature football defender angry big head, stadium background, comic style, flat colors"},
-            {"locuteur": "P3", "sfx": "choc", "texte": "Aïe ! Mon tibia ! Appelez une ambulance, j'ai vu toute ma carrière défiler devant mes yeux !", "prompt": "2D funny cartoon caricature football striker rolling on grass exaggerating pain, comic style, big head"},
-            {"locuteur": "P2", "sfx": "alerte", "texte": "Attendez, je regarde la VAR. D'après la caméra satellite, c'est juste un moustique qui t'a piqué !", "prompt": "2D funny cartoon caricature football referee looking at VAR screen shocked, big head, comic style"},
-            {"locuteur": "P1", "sfx": "aucun", "texte": "Carton jaune pour simulation de piqûre d'insecte, monsieur l'arbitre !", "prompt": "2D funny cartoon caricature football player laughing pointing finger, stadium, comic art"},
-            {"locuteur": "P3", "sfx": "choc", "texte": "Finalement ça va beaucoup mieux, je peux tirer le penalty maintenant !", "prompt": "2D funny cartoon caricature football player standing up smiling innocently, comic style"},
-            {"locuteur": "P2", "sfx": "sifflet", "texte": "Carton rouge ! Et tu iras soigner ta piqûre directement aux vestiaires !", "prompt": "2D funny cartoon caricature referee showing huge red card angrily, dramatic comic background"}
-        ]
-    }
-]
 
-def creer_effets_sonores(duree_totale, est_foot):
-    # 1. Sifflet d'arbitre (double trille aigu)
-    subprocess.run([
-        "ffmpeg", "-y", "-f", "lavfi",
-        "-i", "aevalsrc='0.35*sin(2*PI*(2850+90*sin(2*PI*38*t))*t)*exp(-2.5*t)':d=0.65",
-        "sfx_sifflet.wav"
-    ], check=True)
-
-    # 2. Son de choc / impact comique (descente grave + rebond)
-    subprocess.run([
-        "ffmpeg", "-y", "-f", "lavfi",
-        "-i", "aevalsrc='0.55*sin(2*PI*(220*exp(-5*t)+45)*t)*exp(-4*t)':d=0.55",
-        "sfx_choc.wav"
-    ], check=True)
-
-    # 3. Bip VAR / Alerte comique
-    subprocess.run([
-        "ffmpeg", "-y", "-f", "lavfi",
-        "-i", "aevalsrc='0.3*sin(2*PI*980*t)*(lt(mod(t,0.22),0.11))':d=0.5",
-        "sfx_alerte.wav"
-    ], check=True)
-
-    # 4. Musique de fond comique légère + ambiance foule si football
-    if est_foot:
-        expr_fond = (
-            "0.045*sin(2*PI*(261.6+65*floor(mod(t*4,4)))*t)*(0.5+0.5*sin(2*PI*4*t))"
-            "+0.025*(random(0)*2-1)*(0.7+0.3*sin(2*PI*0.4*t))"
-        )
-    else:
-        expr_fond = (
-            "0.05*sin(2*PI*(293.6+73*floor(mod(t*4,4)))*t)*(0.5+0.5*sin(2*PI*4*t))"
-        )
-
-    subprocess.run([
-        "ffmpeg", "-y", "-f", "lavfi",
-        "-i", f"aevalsrc='{expr_fond}':d={duree_totale + 1.0}",
-        "fond_sonore.wav"
-    ], check=True)
-def charger_memoire():
-    if os.path.exists(FICHIER_MEMOIRE):
+def charger_json(chemin, defaut):
+    if os.path.exists(chemin):
         try:
-            with open(FICHIER_MEMOIRE, "r", encoding="utf-8") as f:
+            with open(chemin, "r", encoding="utf-8") as f:
                 return json.load(f)
         except Exception:
-            return []
-    return []
+            return defaut
+    return defaut
 
-def sauvegarder_memoire(liste_titres):
-    with open(FICHIER_MEMOIRE, "w", encoding="utf-8") as f:
-        json.dump(liste_titres[-100:], f, indent=2, ensure_ascii=False)
 
-def charger_stars_foot():
-    if os.path.exists("foot_stars.json"):
-        try:
-            with open("foot_stars.json", "r", encoding="utf-8") as f:
-                return json.load(f).get("equipes", {})
-        except Exception:
-            pass
-    return {}
+def sauver_json(chemin, data):
+    with open(chemin, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
 
-def preparer_duel_foot(categorie):
-    if categorie != "foot":
-        return ""
-    equipes = charger_stars_foot()
-    if len(equipes) < 2:
-        return ""
-    noms = random.sample(list(equipes.keys()), 2)
-    eq1 = equipes[noms[0]]
-    eq2 = equipes[noms[1]]
-    star1 = random.choice(eq1["stars"])
-    star2 = random.choice(eq2["stars"])
-    return (
-        f"Duel comique entre {noms[0]} et {noms[1]}. "
-        f"Perso 1: {star1}, maillot {eq1['maillot']}. "
-        f"Perso 2: {star2}, maillot {eq2['maillot']}. "
-        f"Style: grotesque caricature Body Animation, giant head."
+
+def generer_scenario(titres_vus, stars_data):
+    mode_foot = random.choice([True, True, False])
+    sujet_extra = ""
+    if mode_foot and isinstance(stars_data, dict) and stars_data:
+        clubs = list(stars_data.keys())
+        club = random.choice(clubs)
+        infos = stars_data[club]
+        sujet_extra = f"Thème imposé : parodie cartoon du club {club} ({json.dumps(infos, ensure_ascii=False)[:350]})."
+    else:
+        sujet_extra = "Thème imposé : sketch comique muet et absurde du quotidien façon Mr Bean."
+
+    prompt_sys = (
+        "Tu es un scénariste de dessins animés comiques 3D burlesques (style Mr Bean & caricature football). "
+        "Réponds UNIQUEMENT en JSON valide sans balises markdown. "
+        "Format exact : "
+        '{"titre": "Titre court drôle en français", '
+        '"description_fb": "Texte court avec emojis et hashtags #CartoonFoot #Comedie #Humour", '
+        '"scenes": ['
+        '{"prompt_video": "3D cartoon caricature style, vertical 9:16, exaggerated funny facial expressions, vibrant colors, no text, no subtitles, [ACTION IN ENGLISH]", '
+        '"voix": "narrateur|perso1|perso2", '
+        '"texte_fr": "Réplique drôle courte en français (12 à 20 mots)", '
+        '"bruitage": "sifflet|choc|var|aucun"}'
+        "]}. "
+        "Génère exactement 6 scènes pour une vidéo totale de 50 à 70 secondes."
     )
 
-def generer_sketch_ia(historique_titres):
-    choix_theme = random.choice(THEMES_IA)
-    eviter = ", ".join(historique_titres[-12:]) if historique_titres else "aucun"
-    duel = preparer_duel_foot(choix_theme["categorie"])
-    consigne = (
-        "Scenariste dessin anime comique francais style Body Animation. "
-        f"Theme: {choix_theme['sujet']}. {duel} "
-        f"Eviter ces titres: {eviter}. "
-        "Reponds UNIQUEMENT en JSON valide avec les cles: "
-        "categorie, titre, hashtags, et scenes (liste de 7 objets avec "
-        "locuteur P1 ou P2 ou P3, sfx sifflet ou choc ou alerte ou aucun, "
-        "texte en francais de 18 mots, prompt caricature en anglais)."
+    prompt_user = (
+        f"{sujet_extra} "
+        f"Évite absolument ces titres déjà utilisés : {titres_vus[-15:]}. "
+        "Chaque prompt_video doit être en anglais, très visuel, dynamique, style animation 3D Pixar/cartoon, sans texte ni sous-titres."
     )
 
-    url_ia = "https://text." + "pollinations.ai/"
     try:
-        r = requests.post(
-            url_ia,
+        resp = requests.post(
+            "https://pollinations.ai",
             json={
-                "messages": [{"role": "user", "content": consigne}],
-                "model": "openai",
-                "seed": random.randint(1, 999999),
-                "jsonMode": True
+                "messages": [
+                    {"role": "system", "content": prompt_sys},
+                    {"role": "user", "content": prompt_user},
+                ],
+                "jsonMode": True,
             },
-            timeout=60
+            timeout=60,
         )
-        if r.status_code == 200:
-            contenu = r.text.strip()
-            if "```json" in contenu:
-                contenu = contenu.split("```json")[1].split("```")[0].strip()
-            elif "```" in contenu:
-                contenu = contenu.split("```")[1].split("```")[0].strip()
-
+        if resp.status_code == 200:
+            contenu = resp.json()["choices"][0]["message"]["content"]
+            contenu = contenu.replace("```json", "").replace("```", "").strip()
             data = json.loads(contenu)
-            if "titre" in data and "scenes" in data and len(data["scenes"]) >= 5:
-                data["categorie"] = choix_theme["categorie"]
-                for s in data["scenes"]:
-                    if s.get("locuteur") not in VOIX:
-                        s["locuteur"] = random.choice(["P1", "P2", "P3"])
-                    if s.get("sfx") not in ["sifflet", "choc", "alerte", "aucun"]:
-                        s["sfx"] = "aucun"
-                print("Nouveau sketch IA généré :", data["titre"])
+            if "scenes" in data and len(data["scenes"]) >= 4:
                 return data
     except Exception as e:
-        print("Bascule sur sketch de secours :", e)
+        print(f"Fallback scénario suite erreur API texte : {e}")
 
-    return random.choice(SKETCHS_SECOURS)
-
-async def generer_audio(texte, voix_cfg, fichier_sortie):
-    communicate = edge_tts.Communicate(
-        texte,
-        voix_cfg["voix"],
-        rate=voix_cfg["rate"],
-        pitch=voix_cfg["pitch"]
-    )
-    await communicate.save(fichier_sortie)
-
-def mixer_voix_et_sfx(voix_wav, sfx_type, audio_final):
-    fichiers_sfx = {
-        "sifflet": "sfx_sifflet.wav",
-        "choc": "sfx_choc.wav",
-        "alerte": "sfx_alerte.wav"
+    return {
+        "titre": f"Carton Rouge pour le Coach #{random.randint(100, 999)}",
+        "description_fb": "Quand l'arbitre sort la VAR pour un lacet défait ! 😂⚽ #CartoonFoot #Humour #Football",
+        "scenes": [
+            {
+                "prompt_video": "3D cartoon caricature style, funny football striker with giant head tripping over his own shoelaces in a packed stadium, exaggerated shocked face, vibrant colors, no text",
+                "voix": "narrateur",
+                "texte_fr": "Quatre-vingt-neuvième minute, le buteur star s'élance seul face au but vide... mais oublie ses lacets !",
+                "bruitage": "choc",
+            },
+            {
+                "prompt_video": "3D cartoon caricature referee blowing a giant silver whistle with cheeks puffed out, dramatic comic zoom, vibrant stadium lighting, no text",
+                "voix": "perso1",
+                "texte_fr": "Coup de sifflet immédiat ! L'arbitre court vers l'écran de la VAR comme si sa vie en dépendait !",
+                "bruitage": "sifflet",
+            },
+            {
+                "prompt_video": "3D cartoon caricature football coach tearing his hair out in panic on the touchline, funny exaggerated eyes popping out, vibrant colors, no text",
+                "voix": "perso2",
+                "texte_fr": "Non mais c'est pas possible ! Même ma grand-mère marque ce but avec des pantoufles !",
+                "bruitage": "var",
+            },
+            {
+                "prompt_video": "3D cartoon caricature goalkeeper dancing a silly victory dance in front of the goal net, comical expression, bright stadium lights, no text",
+                "voix": "narrateur",
+                "texte_fr": "Pendant ce temps, le gardien adverse célèbre déjà l'arrêt du siècle sans avoir touché le ballon !",
+                "bruitage": "aucun",
+            },
+            {
+                "prompt_video": "3D cartoon caricature referee showing a huge glowing red card to a stray pigeon on the pitch, absurd comedy scene, vibrant colors, no text",
+                "voix": "perso1",
+                "texte_fr": "Décision finale de la VAR : carton rouge direct pour le pigeon qui a déconcentré l'attaquant !",
+                "bruitage": "sifflet",
+            },
+        ],
     }
-    if sfx_type in fichiers_sfx and os.path.exists(fichiers_sfx[sfx_type]):
-        cmd = [
-            "ffmpeg", "-y",
-            "-i", fichiers_sfx[sfx_type],
-            "-i", voix_wav,
-            "-filter_complex", "[0:a][1:a]concat=n=2:v=0:a=1[out]",
-            "-map", "[out]", audio_final
-        ]
-        subprocess.run(cmd, check=True)
+    async def _synthetiser_voix(texte, voix_key, chemin_mp3):
+    voix_id = VOIX_FR.get(voix_key, VOIX_FR["narrateur"])
+    communicate = edge_tts.Communicate(texte, voix_id, rate="+5%")
+    await communicate.save(chemin_mp3)
+
+
+def obtenir_duree(fichier):
+    cmd = [FFMPEG_BIN, "-i", fichier]
+    res = subprocess.run(cmd, stderr=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+    for ligne in res.stderr.splitlines():
+        if "Duration:" in ligne:
+            part = ligne.split("Duration:")[1].split(",")[0].strip()
+            h, m, s = part.split(":")
+            return float(h) * 3600 + float(m) * 60 + float(s)
+    return 8.0
+
+
+def generer_bruitage(type_bruit, chemin_wav):
+    if type_bruit == "sifflet":
+        filtre = "sine=frequency=3400:duration=0.45,tremolo=f=18:d=0.8,volume=0.35"
+    elif type_bruit == "choc":
+        filtre = "anoisesrc=color=brown:duration=0.35,afade=t=out:st=0.05:d=0.3,volume=0.6"
+    elif type_bruit == "var":
+        filtre = "sine=frequency=1200:duration=0.25,adelay=100|100,volume=0.35"
     else:
-        os.replace(voix_wav, audio_final)
+        return None
 
-def obtenir_duree_audio(fichier_audio):
-    import re
-    res = subprocess.run(["ffmpeg", "-i", fichier_audio], capture_output=True, text=True)
-    m = re.search(r"Duration:\s*(\d+):(\d+):(\d+\.\d+)", res.stderr)
-    if m:
-        return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
-    return 5.0
-
-def telecharger_image(prompt, index, fichier_sortie):
-    import time
-    prompt_complet = f"{prompt}, 3D Pixar cartoon caricature, big expressive eyes, wide open mouth talking, vibrant lighting, no text"
-    prompt_encode = urllib.parse.quote(prompt_complet)
-    for essai in range(4):
-        seed = random.randint(1, 999999)
-        url = "https://image." + "pollinations.ai/prompt/" + f"{prompt_encode}?width=1080&height=1920&nologo=true&seed={seed}"
-        try:
-            r = requests.get(url, timeout=45)
-            if r.status_code == 200 and len(r.content) > 15000:
-                with open(fichier_sortie, "wb") as f:
-                    f.write(r.content)
-                time.sleep(2.5)
-                return
-        except Exception as e:
-            print(f"Nouvel essai image {index} ({essai+1}/4): {e}")
-        time.sleep(4)
-    if index > 0 and os.path.exists("raw_0.jpg"):
-        import shutil
-        shutil.copy("raw_0.jpg", fichier_sortie)
-
-def monter_scene(image_path, audio_path, duree, index, clip_sortie):
-    duree_clip = duree + 0.3
-    filtre = (
-        "scale=1220:2168,"
-        "crop=1080:1920:'70+60*sin(t*2.5)':'124+80*cos(t*2.0)'"
-    )
     cmd = [
-        "ffmpeg", "-y",
-        "-loop", "1", "-t", str(duree_clip), "-i", image_path,
-        "-i", audio_path,
-        "-vf", filtre,
-        "-r", "24",
-        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "ultrafast",
-        "-c:a", "aac", "-ar", "44100", "-ac", "2", "-b:a", "128k",
-        "-shortest", clip_sortie
+        FFMPEG_BIN, "-y",
+        "-f", "lavfi", "-i", filtre,
+        "-ar", "44100", "-ac", "2",
+        chemin_wav,
     ]
-    subprocess.run(cmd, check=True)
+    subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return chemin_wav if os.path.exists(chemin_wav) else None
 
-def assembler_video(clips, video_finale):
-    with open("liste_clips.txt", "w", encoding="utf-8") as f:
-        for c in clips:
-            f.write(f"file '{c}'\n")
 
-    subprocess.run([
-        "ffmpeg", "-y", "-f", "concat", "-safe", "0",
-        "-i", "liste_clips.txt",
-        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "fast",
-        "-c:a", "aac", "-b:a", "128k",
-        "video_brute.mp4"
-    ], check=True)
+def generer_clip_video_hf(prompt, index):
+    chemin_mp4 = os.path.join(WORK_DIR, f"raw_clip_{index}.mp4")
+    client = InferenceClient(token=HF_TOKEN)
 
-    subprocess.run([
-        "ffmpeg", "-y",
-        "-i", "video_brute.mp4",
-        "-i", "fond_sonore.wav",
+    for modele in MODELES_VIDEO_HF:
+        try:
+            print(f"Génération vidéo HF scène {index} avec {modele}...")
+            video_bytes = client.text_to_video(
+                prompt,
+                model=modele,
+            )
+            with open(chemin_mp4, "wb") as f:
+                f.write(video_bytes)
+            if os.path.exists(chemin_mp4) and os.path.getsize(chemin_mp4) > 10000:
+                print(f"Succès vidéo HF scène {index} ({modele})")
+                return chemin_mp4
+        except Exception as e:
+            print(f"Échec modèle {modele} scène {index} : {e}")
+            time.sleep(3)
+
+    # Secours automatique si tous les modèles vidéo HF sont saturés : image IA animée sans texte
+    print(f"Passage en secours animé scène {index}...")
+    chemin_img = os.path.join(WORK_DIR, f"fallback_{index}.jpg")
+    url_img = f"https://pollinations.ai{urllib.parse.quote(prompt)}?width=720&height=1280&seed={random.randint(1,99999)}&nologo=true"
+    r = requests.get(url_img, timeout=60)
+    with open(chemin_img, "wb") as f:
+        f.write(r.content)
+
+    cmd = [
+        FFMPEG_BIN, "-y",
+        "-loop", "1", "-i", chemin_img,
+        "-vf", "scale=1080:1920,zoompan=z='min(zoom+0.0015,1.15)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920",
+        "-t", "5", "-r", "30",
+        "-c:v", "libx264", "-pix_fmt", "yuv420p",
+        chemin_mp4,
+    ]
+    subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return chemin_mp4
+    def monter_scene(index, clip_brut, audio_voix, audio_bruit, duree_cible):
+    chemin_scene = os.path.join(WORK_DIR, f"scene_finale_{index}.mp4")
+    duree_finale = max(duree_cible + 0.6, 5.0)
+
+    # Mixage voix + bruitage éventuel
+    chemin_audio_mix = os.path.join(WORK_DIR, f"mix_{index}.wav")
+    if audio_bruit and os.path.exists(audio_bruit):
+        cmd_audio = [
+            FFMPEG_BIN, "-y",
+            "-i", audio_voix,
+            "-i", audio_bruit,
+            "-filter_complex", "[0:a]volume=1.15[v];[1:a]volume=0.85[b];[v][b]amix=inputs=2:duration=first[out]",
+            "-map", "[out]",
+            "-ar", "44100", "-ac", "2",
+            chemin_audio_mix,
+        ]
+    else:
+        cmd_audio = [
+            FFMPEG_BIN, "-y",
+            "-i", audio_voix,
+            "-af", "volume=1.15",
+            "-ar", "44100", "-ac", "2",
+            chemin_audio_mix,
+        ]
+    subprocess.run(cmd_audio, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    # Boucle fluide du clip vidéo IA sur toute la durée de la réplique, format 1080x1920 sans aucun sous-titre
+    cmd_video = [
+        FFMPEG_BIN, "-y",
+        "-stream_loop", "-1",
+        "-i", clip_brut,
+        "-i", chemin_audio_mix,
+        "-t", f"{duree_finale:.2f}",
+        "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=30",
+        "-c:v", "libx264", "-preset", "fast", "-crf", "22", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2",
+        "-shortest",
+        chemin_scene,
+    ]
+    subprocess.run(cmd_video, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return chemin_scene
+
+
+def assembler_video_finale(liste_scenes, sortie_mp4):
+    fichier_liste = os.path.join(WORK_DIR, "concat.txt")
+    with open(fichier_liste, "w", encoding="utf-8") as f:
+        for sc in liste_scenes:
+            f.write(f"file '{os.path.abspath(sc)}'\n")
+
+    # Fond musical léger + ambiance stade générés par FFmpeg
+    ambiance_wav = os.path.join(WORK_DIR, "ambiance.wav")
+    cmd_amb = [
+        FFMPEG_BIN, "-y",
+        "-f", "lavfi",
+        "-i", "anoisesrc=color=pink:duration=120,lowpass=f=450,volume=0.04",
+        "-ar", "44100", "-ac", "2",
+        ambiance_wav,
+    ]
+    subprocess.run(cmd_amb, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    temp_concat = os.path.join(WORK_DIR, "temp_concat.mp4")
+    subprocess.run(
+        [FFMPEG_BIN, "-y", "-f", "concat", "-safe", "0", "-i", fichier_liste, "-c", "copy", temp_concat],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+
+    cmd_final = [
+        FFMPEG_BIN, "-y",
+        "-i", temp_concat,
+        "-i", ambiance_wav,
         "-filter_complex", "[0:a][1:a]amix=inputs=2:duration=first:dropout_transition=2[aout]",
         "-map", "0:v", "-map", "[aout]",
-        "-c:v", "copy", "-c:a", "aac", "-b:a", "128k",
-        video_finale
-    ], check=True)
+        "-c:v", "copy",
+        "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2",
+        "-movflags", "+faststart",
+        sortie_mp4,
+    ]
+    subprocess.run(cmd_final, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return os.path.exists(sortie_mp4)
+
 
 def publier_facebook(video_path, titre, description):
-    if not PAGE_ID or not PAGE_TOKEN:
-        raise ValueError("Secrets FB_COMEDIE_PAGE_ID ou FB_COMEDIE_PAGE_TOKEN manquants.")
+    if not FB_PAGE_ID or not FB_PAGE_TOKEN:
+        print("Identifiants Facebook manquants.")
+        return False
 
-    url = "https://graph-video." + "facebook" + f".com/v21.0/{PAGE_ID}/videos"
-    with open(video_path, "rb") as f:
-        files = {"source": f}
+    url = f"https://facebook.com{FB_PAGE_ID}/videos"
+    with open(video_path, "rb") as vf:
+        files = {"source": ("cartoon_foot_bean.mp4", vf, "video/mp4")}
         data = {
-            "access_token": PAGE_TOKEN,
+            "access_token": FB_PAGE_TOKEN,
             "title": titre,
-            "description": description
+            "description": description,
         }
-        r = requests.post(url, data=data, files=files, timeout=180)
-        print("Reponse Facebook :", r.status_code, r.text)
-        r.raise_for_status()
+        resp = requests.post(url, data=data, files=files, timeout=180)
 
-async def main():
-    historique = charger_memoire()
-    sketch = generer_sketch_ia(historique)
-    est_foot = (sketch.get("categorie") == "foot")
-    creer_effets_sonores(95.0, est_foot)
+    print("Réponse Facebook :", resp.status_code, resp.text)
+    return resp.status_code == 200
 
-    clips = []
-    for i, scene in enumerate(sketch["scenes"]):
-        voix_cfg = VOIX[scene["locuteur"]]
-        voix_brute = f"voix_{i}.mp3"
-        audio_file = f"audio_{i}.mp3"
-        raw_img = f"raw_{i}.jpg"
-        sub_img = f"sub_{i}.jpg"
-        clip_file = f"clip_{i}.mp4"
 
-        texte_scene = scene.get("texte") or scene.get("text") or scene.get("dialogue") or "Incroyable !"
-        prompt_scene = scene.get("prompt") or scene.get("image") or scene.get("description") or "funny cartoon caricature scene"
-        await generer_audio(texte_scene, voix_cfg, voix_brute)
-        mixer_voix_et_sfx(voix_brute, scene.get("sfx", "aucun"), audio_file)
-        duree = obtenir_duree_audio(audio_file)
-        telecharger_image(prompt_scene, i, raw_img)
-        monter_scene(raw_img, audio_file, duree, i, clip_file)
-        clips.append(clip_file)
+def main():
+    titres_vus = charger_json(MEMOIRE_FILE, [])
+    stars_data = charger_json(STARS_FILE, {})
 
-    video_finale = "sketch_final.mp4"
-    assembler_video(clips, video_finale)
+    scenario = generer_scenario(titres_vus, stars_data)
+    titre = scenario.get("titre", "Cartoon Foot & Bean")
+    description = scenario.get("description_fb", "#CartoonFoot #Humour")
+    scenes = scenario.get("scenes", [])
 
-    hashtags = sketch.get("hashtags", "#Humour #CartoonFootAndBean #Comedie #ReelsFR")
-    description = f"{sketch['titre']}\n\n{hashtags}"
-    publier_facebook(video_finale, sketch["titre"], description)
+    print(f"Scénario retenu : {titre} ({len(scenes)} scènes)")
+    clips_montes = []
 
-    historique.append(sketch["titre"])
-    sauvegarder_memoire(historique)
-    print("Publication terminee avec succes !")
+    for i, sc in enumerate(scenes):
+        voix_mp3 = os.path.join(WORK_DIR, f"voix_{i}.mp3")
+        asyncio.run(_synthetiser_voix(sc["texte_fr"], sc.get("voix", "narrateur"), voix_mp3))
+        duree_voix = obtenir_duree(voix_mp3)
+
+        bruit_wav = os.path.join(WORK_DIR, f"bruit_{i}.wav")
+        bruit_ok = generer_bruitage(sc.get("bruitage", "aucun"), bruit_wav)
+
+        clip_brut = generer_clip_video_hf(sc["prompt_video"], i)
+        clip_monte = monter_scene(i, clip_brut, voix_mp3, bruit_ok, duree_voix)
+        if os.path.exists(clip_monte):
+            clips_montes.append(clip_monte)
+
+    video_finale = os.path.join(WORK_DIR, "output_final.mp4")
+    if clips_montes and assembler_video_finale(clips_montes, video_finale):
+        print(f"Vidéo finale assemblée ({obtenir_duree(video_finale):.1f}s)")
+        if publier_facebook(video_finale, titre, description):
+            titres_vus.append(titre)
+            sauver_json(MEMOIRE_FILE, titres_vus)
+            print("Publication Facebook réussie et mémoire mise à jour !")
+    else:
+        print("Erreur lors de l'assemblage vidéo.")
+
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    main()
     
