@@ -204,12 +204,12 @@ def mixer_voix_et_sfx(voix_wav, sfx_type, audio_final):
         os.replace(voix_wav, audio_final)
 
 def obtenir_duree_audio(fichier_audio):
-    cmd = [
-        "ffprobe", "-v", "error", "-show_entries", "format=duration",
-        "-of", "default=noprint_wrappers=1:nokey=1", fichier_audio
-    ]
-    res = subprocess.run(cmd, capture_output=True, text=True, check=True)
-    return float(res.stdout.strip())
+    import re
+    res = subprocess.run(["ffmpeg", "-i", fichier_audio], capture_output=True, text=True)
+    m = re.search(r"Duration:\s*(\d+):(\d+):(\d+\.\d+)", res.stderr)
+    if m:
+        return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
+    return 5.0
 
 def telecharger_image(prompt, index, fichier_sortie):
     prompt_complet = f"{prompt}, 2D funny cartoon caricature, expressive big head, vibrant colors, no text"
