@@ -172,14 +172,15 @@ def generer_sketch_ia(historique_titres):
         print("Bascule sur sketch de secours :", e)
 
     return random.choice(SKETCHS_SECOURS)
-        async def generer_audio(texte, voix_cfg, fichier_sortie):
-        communicate = edge_tts.Communicate(
-            texte,
-            voix_cfg["voix"],
-            rate=voix_cfg["rate"],
-            pitch=voix_cfg["pitch"]
-        )
-        await communicate.save(fichier_sortie)
+
+async def generer_audio(texte, voix_cfg, fichier_sortie):
+    communicate = edge_tts.Communicate(
+        texte,
+        voix_cfg["voix"],
+        rate=voix_cfg["rate"],
+        pitch=voix_cfg["pitch"]
+    )
+    await communicate.save(fichier_sortie)
 
 def mixer_voix_et_sfx(voix_wav, sfx_type, audio_final):
     fichiers_sfx = {
