@@ -119,7 +119,7 @@ def obtenir_duree_audio(fichier_audio):
 def telecharger_image(prompt, index, fichier_sortie):
     prompt_encode = urllib.parse.quote(prompt)
     seed = random.randint(1, 999999)
-    url = f"https://pollinations.ai{prompt_encode}?width=1080&height=1920&nologo=true&seed={seed}"
+        url = "https://image." + "pollinations.ai/prompt/" + f"{prompt_encode}?width=1080&height=1920&nologo=true&seed={seed}"
     try:
         r = requests.get(url, timeout=45)
         if r.status_code == 200 and len(r.content) > 5000:
@@ -217,7 +217,7 @@ def publier_facebook(video_path, titre, description):
     if not PAGE_ID or not PAGE_TOKEN:
         raise ValueError("Secrets FB_COMEDIE_PAGE_ID ou FB_COMEDIE_PAGE_TOKEN manquants.")
 
-    url = f"https://facebook.com{PAGE_ID}/videos"
+        url = "https://graph-video." + "facebook" + f".com/v21.0/{PAGE_ID}/videos"
     with open(video_path, "rb") as f:
         files = {"source": f}
         data = {
