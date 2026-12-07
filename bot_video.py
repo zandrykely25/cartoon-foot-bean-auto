@@ -213,7 +213,7 @@ def generer_clip_video_hf(prompt, index):
         "-c:v", "libx264", "-pix_fmt", "yuv420p",
         chemin_mp4,
     ]
-        subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return chemin_mp4
 
 
