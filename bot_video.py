@@ -343,11 +343,13 @@ async def main():
         sub_img = f"sub_{i}.jpg"
         clip_file = f"clip_{i}.mp4"
 
-        await generer_audio(scene["texte"], voix_cfg, voix_brute)
+        texte_scene = scene.get("texte") or scene.get("text") or scene.get("dialogue") or "Incroyable !"
+        prompt_scene = scene.get("prompt") or scene.get("image") or scene.get("description") or "funny cartoon caricature scene"
+        await generer_audio(texte_scene, voix_cfg, voix_brute)
         mixer_voix_et_sfx(voix_brute, scene.get("sfx", "aucun"), audio_file)
         duree = obtenir_duree_audio(audio_file)
-        telecharger_image(scene["prompt"], i, raw_img)
-        incruster_sous_titres(raw_img, sub_img, scene["texte"], voix_cfg["couleur"])
+        telecharger_image(prompt_scene, i, raw_img)
+        incruster_sous_titres(raw_img, sub_img, texte_scene, voix_cfg["couleur"])
         monter_scene(sub_img, audio_file, duree, i, clip_file)
         clips.append(clip_file)
 
