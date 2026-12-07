@@ -213,9 +213,11 @@ def generer_clip_video_hf(prompt, index):
         "-c:v", "libx264", "-pix_fmt", "yuv420p",
         chemin_mp4,
     ]
-    subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return chemin_mp4
-    def monter_scene(index, clip_brut, audio_voix, audio_bruit, duree_cible):
+
+
+def monter_scene(index, clip_brut, audio_voix, audio_bruit, duree_cible):
     chemin_scene = os.path.join(WORK_DIR, f"scene_finale_{index}.mp4")
     duree_finale = max(duree_cible + 0.6, 5.0)
 
