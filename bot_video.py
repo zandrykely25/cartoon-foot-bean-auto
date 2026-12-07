@@ -212,70 +212,31 @@ def obtenir_duree_audio(fichier_audio):
     return 5.0
 
 def telecharger_image(prompt, index, fichier_sortie):
-    prompt_complet = f"{prompt}, 2D funny cartoon caricature, expressive big head, vibrant colors, no text"
+    import time
+    prompt_complet = f"{prompt}, 3D Pixar cartoon caricature, big expressive eyes, wide open mouth talking, vibrant lighting, no text"
     prompt_encode = urllib.parse.quote(prompt_complet)
-    seed = random.randint(1, 999999)
-    url = "https://image." + "pollinations.ai/prompt/" + f"{prompt_encode}?width=1080&height=1920&nologo=true&seed={seed}"
-    try:
-        r = requests.get(url, timeout=45)
-        if r.status_code == 200 and len(r.content) > 5000:
-            with open(fichier_sortie, "wb") as f:
-                f.write(r.content)
-            return
-    except Exception as e:
-        print(f"Fallback image scene {index}: {e}")
-
-    couleurs = [(41, 128, 185), (39, 174, 96), (142, 68, 173), (211, 84, 0)]
-    img = Image.new("RGB", (1080, 1920), couleurs[index % len(couleurs)])
-    img.save(fichier_sortie)
-
-def incruster_sous_titres(image_entree, image_sortie, texte, couleur_texte):
-    img = Image.open(image_entree).convert("RGBA").resize((1080, 1920))
-    calque = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    draw = ImageDraw.Draw(calque)
-
-    try:
-        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 54)
-    except Exception:
-        font = ImageFont.load_default()
-
-    mots = texte.split()
-    lignes = []
-    ligne_courante = ""
-    for mot in mots:
-        test = f"{ligne_courante} {mot}".strip()
-        if len(test) <= 28:
-            ligne_courante = test
-        else:
-            lignes.append(ligne_courante)
-            ligne_courante = mot
-    if ligne_courante:
-        lignes.append(ligne_courante)
-
-    hauteur_bloc = len(lignes) * 72 + 50
-    y_debut = 1320
-    draw.rounded_rectangle(
-        [(60, y_debut - 25), (1020, y_debut + hauteur_bloc)],
-        radius=30,
-        fill=(0, 0, 0, 190)
-    )
-
-    for idx, ligne in enumerate(lignes):
-        bbox = draw.textbbox((0, 0), ligne, font=font)
-        largeur = bbox[2] - bbox[0]
-        x = (1080 - largeur) // 2
-        y = y_debut + idx * 72
-        draw.text((x + 3, y + 3), ligne, font=font, fill=(0, 0, 0, 255))
-        draw.text((x, y), ligne, font=font, fill=couleur_texte)
-
-    finale = Image.alpha_composite(img, calque).convert("RGB")
-    finale.save(image_sortie, quality=95)
+    for essai in range(4):
+        seed = random.randint(1, 999999)
+        url = "https://image." + "pollinations.ai/prompt/" + f"{prompt_encode}?width=1080&height=1920&nologo=true&seed={seed}"
+        try:
+            r = requests.get(url, timeout=45)
+            if r.status_code == 200 and len(r.content) > 15000:
+                with open(fichier_sortie, "wb") as f:
+                    f.write(r.content)
+                time.sleep(2.5)
+                return
+        except Exception as e:
+            print(f"Nouvel essai image {index} ({essai+1}/4): {e}")
+        time.sleep(4)
+    if index > 0 and os.path.exists("raw_0.jpg"):
+        import shutil
+        shutil.copy("raw_0.jpg", fichier_sortie)
 
 def monter_scene(image_path, audio_path, duree, index, clip_sortie):
     duree_clip = duree + 0.3
     filtre = (
-        "scale=1160:2062,"
-        "crop=1080:1920:'40+35*sin(t*1.5)':'70+50*cos(t*1.2)'"
+        "scale=1220:2168,"
+        "crop=1080:1920:'70+60*sin(t*2.5)':'124+80*cos(t*2.0)'"
     )
     cmd = [
         "ffmpeg", "-y",
@@ -349,8 +310,7 @@ async def main():
         mixer_voix_et_sfx(voix_brute, scene.get("sfx", "aucun"), audio_file)
         duree = obtenir_duree_audio(audio_file)
         telecharger_image(prompt_scene, i, raw_img)
-        incruster_sous_titres(raw_img, sub_img, texte_scene, voix_cfg["couleur"])
-        monter_scene(sub_img, audio_file, duree, i, clip_file)
+        monter_scene(raw_img, audio_file, duree, i, clip_file)
         clips.append(clip_file)
 
     video_finale = "sketch_final.mp4"
