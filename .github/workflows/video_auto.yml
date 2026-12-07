@@ -3,11 +3,12 @@ name: Publication Video Comedie IA
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 6,11,16 * * *'
+    - cron: '0 6,15 * * *'
 
 jobs:
   publier-video:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: write
 
@@ -20,20 +21,14 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Installation FFmpeg et polices
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core
-
       - name: Installation dependances Python
-        run: |
-          pip install edge-tts requests Pillow
+        run: pip install -q edge-tts requests Pillow
 
       - name: Generation et publication video
         env:
           FB_COMEDIE_PAGE_ID: ${{ secrets.FB_COMEDIE_PAGE_ID }}
           FB_COMEDIE_PAGE_TOKEN: ${{ secrets.FB_COMEDIE_PAGE_TOKEN }}
-        run: python bot_video.py
+        run: python -u bot_video.py
 
       - name: Sauvegarde de la memoire
         run: |
