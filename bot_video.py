@@ -316,7 +316,7 @@ def publier_facebook(video_path, titre, description):
         print("Identifiants Facebook manquants.")
         return False
 
-        url = "https://facebook.com" + FB_PAGE_ID + "/videos"
+    url = "https://facebook.com" + "/v19.0/" + FB_PAGE_ID + "/videos"
     with open(video_path, "rb") as vf:
         files = {"source": ("cartoon_foot_bean.mp4", vf, "video/mp4")}
         data = {
