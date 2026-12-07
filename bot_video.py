@@ -7,11 +7,14 @@ import urllib.parse
 import requests
 import edge_tts
 from PIL import Image, ImageDraw, ImageFont
-
+import imageio_ffmpeg
+os.makedirs("/tmp/bin", exist_ok=True)
+if not os.path.exists("/tmp/bin/ffmpeg"):
+    os.symlink(imageio_ffmpeg.get_ffmpeg_exe(), "/tmp/bin/ffmpeg")
+os.environ["PATH"] = "/tmp/bin" + os.pathsep + os.environ["PATH"]
 PAGE_ID = os.environ.get("FB_COMEDIE_PAGE_ID")
 PAGE_TOKEN = os.environ.get("FB_COMEDIE_PAGE_TOKEN")
 FICHIER_MEMOIRE = "videos_vues.json"
-
 VOIX = {
     "P1": {"voix": "fr-FR-HenriNeural", "rate": "+5%", "pitch": "+0Hz", "couleur": "yellow"},
     "P2": {"voix": "fr-FR-DeniseNeural", "rate": "+8%", "pitch": "+4Hz", "couleur": "cyan"},
