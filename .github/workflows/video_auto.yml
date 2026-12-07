@@ -22,7 +22,7 @@ jobs:
           python-version: '3.11'
 
       - name: Installation dependances Python
-        run: pip install -q edge-tts requests Pillow
+        run: pip install -q edge-tts requests Pillow imageio-ffmpeg
 
       - name: Generation et publication video
         env:
@@ -36,6 +36,3 @@ jobs:
           git config --local user.name "GitHub Action"
           git add videos_vues.json
           git diff --quiet && git diff --staged --quiet || (git commit -m "Mise a jour videos_vues.json" && git push)
-          
-      - name: Installation dependances Python
-        run: pip install -q edge-tts requests Pillow imageio-ffmpeg
