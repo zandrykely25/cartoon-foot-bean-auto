@@ -195,20 +195,32 @@ def generer_clip_video_hf(prompt, index):
                 return chemin_mp4
         except Exception as e:
             print(f"Échec modèle {modele} scène {index} : {e}")
-            time.sleep(3)
+            time.sleep(2)
 
-    # Secours automatique si tous les modèles vidéo HF sont saturés : image IA animée sans texte
     print(f"Passage en secours animé scène {index}...")
     chemin_img = os.path.join(WORK_DIR, f"fallback_{index}.jpg")
-    url_img = f"https://pollinations.ai{urllib.parse.quote(prompt)}?width=720&height=1280&seed={random.randint(1,99999)}&nologo=true"
-    r = requests.get(url_img, timeout=60)
-    with open(chemin_img, "wb") as f:
-        f.write(r.content)
+    base_url = "https://pollinations.ai"
+    prompt_court = urllib.parse.quote(prompt[:180])
+    url_img = f"{base_url}{prompt_court}?width=768&height=768&seed={random.randint(1,99999)}&safe=false"
+    try:
+        r = requests.get(url_img, timeout=60)
+        if r.status_code == 200 and len(r.content) > 5000:
+            with open(chemin_img, "wb") as f:
+                f.write(r.content)
+    except Exception as e:
+        print(f"Secours image échoué scène {index} : {e}")
+
+    if not os.path.exists(chemin_img):
+        subprocess.run(
+            [FFMPEG_BIN, "-y", "-f", "lavfi", "-i", "color=c=0x1a472a:s=1080x1920:d=5", "-r", "30", "-c:v", "libx264", "-pix_fmt", "yuv420p", chemin_mp4],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+        )
+        return chemin_mp4
 
     cmd = [
         FFMPEG_BIN, "-y",
         "-loop", "1", "-i", chemin_img,
-        "-vf", "scale=1080:1920,zoompan=z='min(zoom+0.0015,1.15)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920",
+        "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,zoompan=z='min(zoom+0.0015,1.15)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920",
         "-t", "5", "-r", "30",
         "-c:v", "libx264", "-pix_fmt", "yuv420p",
         chemin_mp4,
