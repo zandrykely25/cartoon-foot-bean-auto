@@ -21,13 +21,12 @@ jobs:
       - name: Installer les dépendances
         run: |
           pip install --upgrade pip
-          pip install requests edge-tts huggingface_hub imageio-ffmpeg
+          pip install requests edge-tts imageio-ffmpeg
 
       - name: Générer et publier la vidéo
         env:
           FB_COMEDIE_PAGE_ID: ${{ secrets.FB_COMEDIE_PAGE_ID }}
           FB_COMEDIE_PAGE_TOKEN: ${{ secrets.FB_COMEDIE_PAGE_TOKEN }}
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: python bot_video.py
 
       - name: Sauvegarder la mémoire videos_vues.json
