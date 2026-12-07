@@ -243,22 +243,18 @@ def incruster_sous_titres(image_entree, image_sortie, texte, couleur_texte):
     finale.save(image_sortie, quality=95)
 
 def monter_scene(image_path, audio_path, duree, index, clip_sortie):
-    frames = int((duree + 0.3) * 25)
-    if index % 2 == 0:
-        zoom_expr = "min(zoom+0.0018,1.15)"
-    else:
-        zoom_expr = "if(lte(zoom,1.0),1.15,max(1.001,zoom-0.0018))"
-
+    duree_clip = duree + 0.3
     filtre = (
-        f"scale=2160:3840,"
-        f"zoompan=z='{zoom_expr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1080x1920:fps=25"
+        "scale=1160:2062,"
+        "crop=1080:1920:'40+35*sin(t*1.5)':'70+50*cos(t*1.2)'"
     )
     cmd = [
         "ffmpeg", "-y",
-        "-loop", "1", "-i", image_path,
+        "-loop", "1", "-t", str(duree_clip), "-i", image_path,
         "-i", audio_path,
         "-vf", filtre,
-        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast",
+        "-r", "24",
+        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "ultrafast",
         "-c:a", "aac", "-b:a", "128k",
         "-shortest", clip_sortie
     ]
