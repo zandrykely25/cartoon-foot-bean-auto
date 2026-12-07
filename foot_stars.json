@@ -1,0 +1,47 @@
+{
+  "equipes": {
+    "Real Madrid": {
+      "maillot": "wearing white football jersey with gold and black stripes, white shorts",
+      "stade": "huge white modern stadium filled with cheering fans",
+      "stars": [
+        "Vinicius Junior caricature with curly short hair, big joyful grin, exaggerated expressive face",
+        "Kylian Mbappe caricature with shaved head, goatee beard, arms crossed smug smile",
+        "Jude Bellingham caricature with short fade haircut, arms spread wide celebrating",
+        "Carlo Ancelotti caricature coach with silver hair, one raised eyebrow, wearing dark suit"
+      ]
+    },
+    "FC Barcelone": {
+      "maillot": "wearing blue and dark red vertical striped football jersey, blue shorts",
+      "stade": "massive blue and red stadium under bright floodlights",
+      "stars": [
+        "Lamine Yamal caricature young teenager with curly black hair and braces, cheeky smile",
+        "Robert Lewandowski caricature with sharp jawline, neat brown hair, serious face",
+        "Hansi Flick caricature coach with short grey hair, glasses, shouting tactical instructions"
+      ]
+    },
+    "Manchester City": {
+      "maillot": "wearing sky blue football jersey, white shorts",
+      "stade": "modern sky blue football stadium",
+      "stars": [
+        "Erling Haaland caricature giant viking with long blonde ponytail hair, funny fierce face",
+        "Pep Guardiola caricature bald coach with grey beard, scratching his head intensely"
+      ]
+    },
+    "PSG": {
+      "maillot": "wearing dark navy blue football jersey with central red and white stripe",
+      "stade": "Parisian night football stadium with bright lights",
+      "stars": [
+        "Ousmane Dembele caricature with short black hair, surprised wide eyes, dribbling fast",
+        "Luis Enrique caricature coach with grey hair, intense expression, wearing tracksuit"
+      ]
+    },
+    "Al-Nassr & Inter Miami": {
+      "maillot": "wearing bright yellow and blue football jersey or bright pink football jersey",
+      "stade": "packed evening football arena",
+      "stars": [
+        "Cristiano Ronaldo caricature with sharp slicked hair, muscular neck, iconic Siuu celebration scream",
+        "Lionel Messi caricature short stature with neat beard and brown hair, calm smirk"
+      ]
+    }
+  }
+}
