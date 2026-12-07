@@ -98,20 +98,45 @@ def sauvegarder_memoire(liste_titres):
     with open(FICHIER_MEMOIRE, "w", encoding="utf-8") as f:
         json.dump(liste_titres[-100:], f, indent=2, ensure_ascii=False)
 
+def charger_stars_foot():
+    if os.path.exists("foot_stars.json"):
+        try:
+            with open("foot_stars.json", "r", encoding="utf-8") as f:
+                return json.load(f).get("equipes", {})
+        except Exception:
+            pass
+    return {}
+
+def preparer_duel_foot(categorie):
+    if categorie != "foot":
+        return ""
+    equipes = charger_stars_foot()
+    if len(equipes) < 2:
+        return ""
+    noms = random.sample(list(equipes.keys()), 2)
+    eq1 = equipes[noms[0]]
+    eq2 = equipes[noms[1]]
+    star1 = random.choice(eq1["stars"])
+    star2 = random.choice(eq2["stars"])
+    return (
+        f"Duel comique entre {noms[0]} et {noms[1]}. "
+        f"Perso 1: {star1}, maillot {eq1['maillot']}. "
+        f"Perso 2: {star2}, maillot {eq2['maillot']}. "
+        f"Style: grotesque caricature Body Animation, giant head."
+    )
+
 def generer_sketch_ia(historique_titres):
     choix_theme = random.choice(THEMES_IA)
     eviter = ", ".join(historique_titres[-12:]) if historique_titres else "aucun"
+    duel = preparer_duel_foot(choix_theme["categorie"])
     consigne = (
-        f"Tu es un scénariste de dessins animés comiques français dans le style Body Animation. "
-        f"Écris un sketch inédit et hilarant sur le thème : {choix_theme['sujet']}. "
-        f"Ne reprends pas ces anciens titres : {eviter}. "
-        f"Réponds UNIQUEMENT avec un objet JSON valide, sans texte avant ni après, ayant cette structure exacte : "
-        f'{{"categorie": "{choix_theme["categorie"]}", "titre": "Titre accrocheur avec emojis", '
-        f'"hashtags": "#Humour #CartoonFootAndBean #Comedie #ReelsFR", '
-        f'"scenes": ['
-        f'{{"locuteur": "P1", "sfx": "aucun", "texte": "Réplique drôle en français (15 à 22 mots)", "prompt": "2D funny cartoon caricature description in English, big head, comic style, flat colors"}}, '
-        f'... exactement 7 scènes alternant P1, P2 et P3 (P1=homme, P2=femme, P3=jeune homme) avec une chute hilarante à la fin. '
-        f'Pour "sfx", utilise uniquement "sifflet", "choc", "alerte" ou "aucun" selon l action de la scène.]}}'
+        "Scenariste dessin anime comique francais style Body Animation. "
+        f"Theme: {choix_theme['sujet']}. {duel} "
+        f"Eviter ces titres: {eviter}. "
+        "Reponds UNIQUEMENT en JSON valide avec les cles: "
+        "categorie, titre, hashtags, et scenes (liste de 7 objets avec "
+        "locuteur P1 ou P2 ou P3, sfx sifflet ou choc ou alerte ou aucun, "
+        "texte en francais de 18 mots, prompt caricature en anglais)."
     )
 
     url_ia = "https://text." + "pollinations.ai/"
