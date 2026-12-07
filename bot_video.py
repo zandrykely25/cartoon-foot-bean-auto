@@ -284,7 +284,7 @@ def monter_scene(image_path, audio_path, duree, index, clip_sortie):
         "-vf", filtre,
         "-r", "24",
         "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "ultrafast",
-        "-c:a", "aac", "-b:a", "128k",
+        "-c:a", "aac", "-ar", "44100", "-ac", "2", "-b:a", "128k",
         "-shortest", clip_sortie
     ]
     subprocess.run(cmd, check=True)
