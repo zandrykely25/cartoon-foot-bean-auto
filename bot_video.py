@@ -18,60 +18,73 @@ VOIX = {
     "P3": {"voix": "fr-FR-RemyMultilingualNeural", "rate": "+6%", "pitch": "-4Hz", "couleur": "white"},
 }
 
-SKETCHS = [
+THEMES_IA = [
+    {"categorie": "foot", "sujet": "une parodie délirante dans un vestiaire avant un match décisif avec un coach colérique, un joueur star capricieux et un remplaçant maladroit"},
+    {"categorie": "foot", "sujet": "un match de football fou où l'arbitre utilise la VAR et son sifflet pour des détails totalement ridicules"},
+    {"categorie": "foot", "sujet": "une négociation de transfert mercato absurde entre un président de club radin, une star du foot et son agent"},
+    {"categorie": "foot", "sujet": "une conférence de presse de football hilarante où un entraîneur invente des excuses incroyables après un but gag"},
+    {"categorie": "vie", "sujet": "une scène comique à la maison quand le Wi-Fi coupe pendant 5 secondes et que toute la famille panique"},
+    {"categorie": "vie", "sujet": "un quiproquo absurde chez le médecin ou à l'hôpital pour un bobo minuscule transformé en drame"},
+    {"categorie": "vie", "sujet": "une scène hilarante dans un taxi ou un bus bondé avec un chauffeur philosophe et deux passagers pressés"},
+    {"categorie": "vie", "sujet": "une dispute comique au restaurant ou au supermarché à cause d'une addition ou d'une promotion ridicule"},
+    {"categorie": "vie", "sujet": "un contrôle de police ou un examen de permis de conduire complètement catastrophique mais très drôle"},
+    {"categorie": "vie", "sujet": "une scène comique à l'école ou au bureau entre un élève ou employé très paresseux et un responsable à bout de nerfs"}
+]
+
+SKETCHS_SECOURS = [
     {
-        "id": "foot_var_penalty",
-        "titre": "L'arbitre, le capitaine et la VAR au ralenti ! 😂⚽",
+        "categorie": "foot",
+        "titre": "L'arbitre, le plongeon et la VAR au ralenti ! 😂⚽",
         "hashtags": "#Football #HumourFoot #CartoonFootAndBean #Comedie #ReelsFR",
         "scenes": [
-            {"locuteur": "P1", "texte": "Monsieur l'arbitre, il m'a à peine effleuré le lacet et il crie comme s'il avait perdu une jambe !", "prompt": "2D funny cartoon caricature football defender angry big head, stadium background, comic style, flat colors"},
-            {"locuteur": "P3", "texte": "Aïe ! Mon tibia ! Mon genou ! Appelez une ambulance, j'ai vu ma carrière défiler devant mes yeux !", "prompt": "2D funny cartoon caricature football striker rolling on grass exaggerating pain, comic style, big head"},
-            {"locuteur": "P2", "texte": "Attendez les gars, je regarde l'écran de la VAR. D'après la caméra satellite, c'est un moustique qui t'a piqué !", "prompt": "2D funny cartoon caricature football referee looking at VAR screen shocked, big head, comic style"},
-            {"locuteur": "P1", "texte": "Quoi ? Carton jaune pour simulation de piqûre d'insecte, monsieur l'arbitre !", "prompt": "2D funny cartoon caricature football player laughing pointing finger, stadium, comic art"},
-            {"locuteur": "P3", "texte": "Finalement ça va mieux, je peux tirer le penalty maintenant !", "prompt": "2D funny cartoon caricature football player standing up smiling innocently, comic style"},
-            {"locuteur": "P2", "texte": "Carton rouge ! Et tu iras soigner ta piqûre directement aux vestiaires !", "prompt": "2D funny cartoon caricature referee showing huge red card angrily, dramatic comic background"},
-        ]
-    },
-    {
-        "id": "foot_mercato_salaire",
-        "titre": "Quand un joueur négocie son salaire au mercato 💸⚽",
-        "hashtags": "#Mercato #FootHumour #CartoonFootAndBean #Drole #Animation",
-        "scenes": [
-            {"locuteur": "P3", "texte": "Président, j'ai marqué deux buts cette saison, je mérite au moins cinq cent mille euros par semaine !", "prompt": "2D funny cartoon caricature football star wearing sunglasses and gold chain in office, comic style"},
-            {"locuteur": "P1", "texte": "Cinq cent mille ? L'un de tes deux buts était contre ton propre camp en finale de coupe !", "prompt": "2D funny cartoon caricature club president stressed sweating at desk, big head, comic art"},
-            {"locuteur": "P2", "texte": "Monsieur le président, son agent demande aussi un jet privé pour aller chercher sa baguette le matin.", "prompt": "2D funny cartoon caricature secretary holding long contract paper looking shocked, comic style"},
-            {"locuteur": "P3", "texte": "C'est une question d'équilibre mental ! Si je marche jusqu'à la boulangerie, je risque une crampe.", "prompt": "2D funny cartoon caricature arrogant football player relaxing on sofa, comic style"},
-            {"locuteur": "P1", "texte": "J'ai une meilleure offre : on te paie au nombre de passes réussies vers l'avant.", "prompt": "2D funny cartoon caricature club president smiling slyly, comic style"},
-            {"locuteur": "P3", "texte": "Finalement, le salaire minimum me convient très bien, où est-ce qu'on signe ?", "prompt": "2D funny cartoon caricature football player panicking sweating profusely, comic art"},
-        ]
-    },
-    {
-        "id": "quotidien_wifi_famille",
-        "titre": "Quand le Wi-Fi coupe pendant 3 secondes à la maison 😱📶",
-        "hashtags": "#VieQuotidienne #Humour #CartoonFootAndBean #Drole #Sketch",
-        "scenes": [
-            {"locuteur": "P3", "texte": "Au secours ! La page ne charge plus ! Est-ce que c'est la fin du monde ou juste la box qui a planté ?", "prompt": "2D funny cartoon caricature young man screaming holding smartphone in living room, comic style"},
-            {"locuteur": "P2", "texte": "Calme-toi, j'ai juste débranché la prise deux secondes pour passer l'aspirateur derrière le meuble !", "prompt": "2D funny cartoon caricature woman holding vacuum cleaner looking annoyed, comic style"},
-            {"locuteur": "P1", "texte": "Mais tu es folle ! J'étais en pleine réunion importante en visioconférence avec mon patron !", "prompt": "2D funny cartoon caricature dad in suit pajama bottoms panicking at laptop, comic art"},
-            {"locuteur": "P3", "texte": "Et moi j'allais gagner ma partie classée ! Maintenant mon personnage court contre un mur !", "prompt": "2D funny cartoon caricature gamer crying dramatically on floor, comic style"},
-            {"locuteur": "P2", "texte": "Puisque tout le monde est déconnecté, profitez-en pour venir m'aider à mettre la table !", "prompt": "2D funny cartoon caricature woman smiling triumphantly holding plates, comic style"},
-            {"locuteur": "P1", "texte": "Allô ? Patron ? Oui je vous entends parfaitement maintenant, la connexion est revenue !", "prompt": "2D funny cartoon caricature dad pretending to be on phone call running away, comic art"},
-        ]
-    },
-    {
-        "id": "quotidien_voisin_bricolage",
-        "titre": "Le voisin du dessus le dimanche à 7h du matin 🔨😴",
-        "hashtags": "#Voisins #HumourQuotidien #CartoonFootAndBean #Comedie #Reels",
-        "scenes": [
-            {"locuteur": "P1", "texte": "Il est sept heures du matin un dimanche ! Qui perce un trou dans le plafond à cette heure-là ?", "prompt": "2D funny cartoon caricature tired man in bed with messy hair covering ears, comic style"},
-            {"locuteur": "P2", "texte": "On dirait qu'il essaie de creuser un tunnel jusqu'au centre de la Terre avec sa perceuse !", "prompt": "2D funny cartoon caricature sleepy woman in pajamas drinking coffee angrily, comic style"},
-            {"locuteur": "P3", "texte": "Bonjour les voisins ! Je fixe juste une petite étagère pour ranger ma collection de cailloux !", "prompt": "2D funny cartoon caricature cheerful neighbor holding giant drill wearing helmet, comic style"},
-            {"locuteur": "P1", "texte": "Une petite étagère ? Ça fait trois heures que tout notre lustre tremble comme un tremblement de terre !", "prompt": "2D funny cartoon caricature angry man shouting in hallway, big head, comic art"},
-            {"locuteur": "P3", "texte": "Ne vous inquiétez pas, j'ai presque fini ! Il ne me reste plus que douze chevilles à poser.", "prompt": "2D funny cartoon caricature neighbor smiling innocently with toolbox, comic style"},
-            {"locuteur": "P2", "texte": "Parfait, nous on va jouer de la trompette juste sous ta fenêtre dès que tu iras faire la sieste !", "prompt": "2D funny cartoon caricature woman holding shiny trumpet smiling wickedly, comic style"},
+            {"locuteur": "P1", "sfx": "sifflet", "texte": "Monsieur l'arbitre, il m'a à peine effleuré le lacet et il crie comme s'il avait perdu une jambe !", "prompt": "2D funny cartoon caricature football defender angry big head, stadium background, comic style, flat colors"},
+            {"locuteur": "P3", "sfx": "choc", "texte": "Aïe ! Mon tibia ! Appelez une ambulance, j'ai vu toute ma carrière défiler devant mes yeux !", "prompt": "2D funny cartoon caricature football striker rolling on grass exaggerating pain, comic style, big head"},
+            {"locuteur": "P2", "sfx": "alerte", "texte": "Attendez, je regarde la VAR. D'après la caméra satellite, c'est juste un moustique qui t'a piqué !", "prompt": "2D funny cartoon caricature football referee looking at VAR screen shocked, big head, comic style"},
+            {"locuteur": "P1", "sfx": "aucun", "texte": "Carton jaune pour simulation de piqûre d'insecte, monsieur l'arbitre !", "prompt": "2D funny cartoon caricature football player laughing pointing finger, stadium, comic art"},
+            {"locuteur": "P3", "sfx": "choc", "texte": "Finalement ça va beaucoup mieux, je peux tirer le penalty maintenant !", "prompt": "2D funny cartoon caricature football player standing up smiling innocently, comic style"},
+            {"locuteur": "P2", "sfx": "sifflet", "texte": "Carton rouge ! Et tu iras soigner ta piqûre directement aux vestiaires !", "prompt": "2D funny cartoon caricature referee showing huge red card angrily, dramatic comic background"}
         ]
     }
 ]
+
+def creer_effets_sonores(duree_totale, est_foot):
+    # 1. Sifflet d'arbitre (double trille aigu)
+    subprocess.run([
+        "ffmpeg", "-y", "-f", "lavfi",
+        "-i", "aevalsrc='0.35*sin(2*PI*(2850+90*sin(2*PI*38*t))*t)*exp(-2.5*t)':d=0.65",
+        "sfx_sifflet.wav"
+    ], check=True)
+
+    # 2. Son de choc / impact comique (descente grave + rebond)
+    subprocess.run([
+        "ffmpeg", "-y", "-f", "lavfi",
+        "-i", "aevalsrc='0.55*sin(2*PI*(220*exp(-5*t)+45)*t)*exp(-4*t)':d=0.55",
+        "sfx_choc.wav"
+    ], check=True)
+
+    # 3. Bip VAR / Alerte comique
+    subprocess.run([
+        "ffmpeg", "-y", "-f", "lavfi",
+        "-i", "aevalsrc='0.3*sin(2*PI*980*t)*(lt(mod(t,0.22),0.11))':d=0.5",
+        "sfx_alerte.wav"
+    ], check=True)
+
+    # 4. Musique de fond comique légère + ambiance foule si football
+    if est_foot:
+        expr_fond = (
+            "0.045*sin(2*PI*(261.6+65*floor(mod(t*4,4)))*t)*(0.5+0.5*sin(2*PI*4*t))"
+            "+0.025*(random(0)*2-1)*(0.7+0.3*sin(2*PI*0.4*t))"
+        )
+    else:
+        expr_fond = (
+            "0.05*sin(2*PI*(293.6+73*floor(mod(t*4,4)))*t)*(0.5+0.5*sin(2*PI*4*t))"
+        )
+
+    subprocess.run([
+        "ffmpeg", "-y", "-f", "lavfi",
+        "-i", f"aevalsrc='{expr_fond}':d={duree_totale + 1.0}",
+        "fond_sonore.wav"
+    ], check=True)
 def charger_memoire():
     if os.path.exists(FICHIER_MEMOIRE):
         try:
@@ -81,23 +94,60 @@ def charger_memoire():
             return []
     return []
 
-
-def sauvegarder_memoire(liste_ids):
+def sauvegarder_memoire(liste_titres):
     with open(FICHIER_MEMOIRE, "w", encoding="utf-8") as f:
-        json.dump(liste_ids, f, indent=2, ensure_ascii=False)
+        json.dump(liste_titres[-100:], f, indent=2, ensure_ascii=False)
 
+def generer_sketch_ia(historique_titres):
+    choix_theme = random.choice(THEMES_IA)
+    eviter = ", ".join(historique_titres[-12:]) if historique_titres else "aucun"
+    consigne = (
+        f"Tu es un scénariste de dessins animés comiques français dans le style Body Animation. "
+        f"Écris un sketch inédit et hilarant sur le thème : {choix_theme['sujet']}. "
+        f"Ne reprends pas ces anciens titres : {eviter}. "
+        f"Réponds UNIQUEMENT avec un objet JSON valide, sans texte avant ni après, ayant cette structure exacte : "
+        f'{{"categorie": "{choix_theme["categorie"]}", "titre": "Titre accrocheur avec emojis", '
+        f'"hashtags": "#Humour #CartoonFootAndBean #Comedie #ReelsFR", '
+        f'"scenes": ['
+        f'{{"locuteur": "P1", "sfx": "aucun", "texte": "Réplique drôle en français (15 à 22 mots)", "prompt": "2D funny cartoon caricature description in English, big head, comic style, flat colors"}}, '
+        f'... exactement 7 scènes alternant P1, P2 et P3 (P1=homme, P2=femme, P3=jeune homme) avec une chute hilarante à la fin. '
+        f'Pour "sfx", utilise uniquement "sifflet", "choc", "alerte" ou "aucun" selon l action de la scène.]}}'
+    )
 
-def choisir_sketch():
-    deja_vus = charger_memoire()
-    disponibles = [s for s in SKETCHS if s["id"] not in deja_vus]
-    if not disponibles:
-        deja_vus = []
-        disponibles = SKETCHS
-    choix = random.choice(disponibles)
-    return choix, deja_vus
+    url_ia = "https://text." + "pollinations.ai/"
+    try:
+        r = requests.post(
+            url_ia,
+            json={
+                "messages": [{"role": "user", "content": consigne}],
+                "model": "openai",
+                "seed": random.randint(1, 999999),
+                "jsonMode": True
+            },
+            timeout=60
+        )
+        if r.status_code == 200:
+            contenu = r.text.strip()
+            if "```json" in contenu:
+                contenu = contenu.split("```json")[1].split("```")[0].strip()
+            elif "```" in contenu:
+                contenu = contenu.split("```")[1].split("```")[0].strip()
 
+            data = json.loads(contenu)
+            if "titre" in data and "scenes" in data and len(data["scenes"]) >= 5:
+                data["categorie"] = choix_theme["categorie"]
+                for s in data["scenes"]:
+                    if s.get("locuteur") not in VOIX:
+                        s["locuteur"] = random.choice(["P1", "P2", "P3"])
+                    if s.get("sfx") not in ["sifflet", "choc", "alerte", "aucun"]:
+                        s["sfx"] = "aucun"
+                print("Nouveau sketch IA généré :", data["titre"])
+                return data
+    except Exception as e:
+        print("Bascule sur sketch de secours :", e)
 
-async def generer_audio(texte, voix_cfg, fichier_sortie):
+    return random.choice(SKETCHS_SECOURS)
+    async def generer_audio(texte, voix_cfg, fichier_sortie):
     communicate = edge_tts.Communicate(
         texte,
         voix_cfg["voix"],
@@ -106,6 +156,23 @@ async def generer_audio(texte, voix_cfg, fichier_sortie):
     )
     await communicate.save(fichier_sortie)
 
+def mixer_voix_et_sfx(voix_wav, sfx_type, audio_final):
+    fichiers_sfx = {
+        "sifflet": "sfx_sifflet.wav",
+        "choc": "sfx_choc.wav",
+        "alerte": "sfx_alerte.wav"
+    }
+    if sfx_type in fichiers_sfx and os.path.exists(fichiers_sfx[sfx_type]):
+        cmd = [
+            "ffmpeg", "-y",
+            "-i", fichiers_sfx[sfx_type],
+            "-i", voix_wav,
+            "-filter_complex", "[0:a][1:a]concat=n=2:v=0:a=1[out]",
+            "-map", "[out]", audio_final
+        ]
+        subprocess.run(cmd, check=True)
+    else:
+        os.replace(voix_wav, audio_final)
 
 def obtenir_duree_audio(fichier_audio):
     cmd = [
@@ -115,11 +182,11 @@ def obtenir_duree_audio(fichier_audio):
     res = subprocess.run(cmd, capture_output=True, text=True, check=True)
     return float(res.stdout.strip())
 
-
 def telecharger_image(prompt, index, fichier_sortie):
-    prompt_encode = urllib.parse.quote(prompt)
+    prompt_complet = f"{prompt}, 2D funny cartoon caricature, expressive big head, vibrant colors, no text"
+    prompt_encode = urllib.parse.quote(prompt_complet)
     seed = random.randint(1, 999999)
-        url = "https://image." + "pollinations.ai/prompt/" + f"{prompt_encode}?width=1080&height=1920&nologo=true&seed={seed}"
+    url = "https://image." + "pollinations.ai/prompt/" + f"{prompt_encode}?width=1080&height=1920&nologo=true&seed={seed}"
     try:
         r = requests.get(url, timeout=45)
         if r.status_code == 200 and len(r.content) > 5000:
@@ -132,7 +199,6 @@ def telecharger_image(prompt, index, fichier_sortie):
     couleurs = [(41, 128, 185), (39, 174, 96), (142, 68, 173), (211, 84, 0)]
     img = Image.new("RGB", (1080, 1920), couleurs[index % len(couleurs)])
     img.save(fichier_sortie)
-
 
 def incruster_sous_titres(image_entree, image_sortie, texte, couleur_texte):
     img = Image.open(image_entree).convert("RGBA").resize((1080, 1920))
@@ -175,8 +241,9 @@ def incruster_sous_titres(image_entree, image_sortie, texte, couleur_texte):
 
     finale = Image.alpha_composite(img, calque).convert("RGB")
     finale.save(image_sortie, quality=95)
-  def monter_scene(image_path, audio_path, duree, index, clip_sortie):
-    frames = int((duree + 0.35) * 25)
+
+def monter_scene(image_path, audio_path, duree, index, clip_sortie):
+    frames = int((duree + 0.3) * 25)
     if index % 2 == 0:
         zoom_expr = "min(zoom+0.0018,1.15)"
     else:
@@ -197,27 +264,34 @@ def incruster_sous_titres(image_entree, image_sortie, texte, couleur_texte):
     ]
     subprocess.run(cmd, check=True)
 
-
 def assembler_video(clips, video_finale):
     with open("liste_clips.txt", "w", encoding="utf-8") as f:
         for c in clips:
             f.write(f"file '{c}'\n")
 
-    cmd = [
+    subprocess.run([
         "ffmpeg", "-y", "-f", "concat", "-safe", "0",
         "-i", "liste_clips.txt",
         "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "fast",
         "-c:a", "aac", "-b:a", "128k",
-        video_finale
-    ]
-    subprocess.run(cmd, check=True)
+        "video_brute.mp4"
+    ], check=True)
 
+    subprocess.run([
+        "ffmpeg", "-y",
+        "-i", "video_brute.mp4",
+        "-i", "fond_sonore.wav",
+        "-filter_complex", "[0:a][1:a]amix=inputs=2:duration=first:dropout_transition=2[aout]",
+        "-map", "0:v", "-map", "[aout]",
+        "-c:v", "copy", "-c:a", "aac", "-b:a", "128k",
+        video_finale
+    ], check=True)
 
 def publier_facebook(video_path, titre, description):
     if not PAGE_ID or not PAGE_TOKEN:
         raise ValueError("Secrets FB_COMEDIE_PAGE_ID ou FB_COMEDIE_PAGE_TOKEN manquants.")
 
-        url = "https://graph-video." + "facebook" + f".com/v21.0/{PAGE_ID}/videos"
+    url = "https://graph-video." + "facebook" + f".com/v21.0/{PAGE_ID}/videos"
     with open(video_path, "rb") as f:
         files = {"source": f}
         data = {
@@ -229,20 +303,23 @@ def publier_facebook(video_path, titre, description):
         print("Reponse Facebook :", r.status_code, r.text)
         r.raise_for_status()
 
-
 async def main():
-    sketch, deja_vus = choisir_sketch()
-    print(f"Creation du sketch : {sketch['id']}")
-    clips = []
+    historique = charger_memoire()
+    sketch = generer_sketch_ia(historique)
+    est_foot = (sketch.get("categorie") == "foot")
+    creer_effets_sonores(95.0, est_foot)
 
+    clips = []
     for i, scene in enumerate(sketch["scenes"]):
         voix_cfg = VOIX[scene["locuteur"]]
+        voix_brute = f"voix_{i}.mp3"
         audio_file = f"audio_{i}.mp3"
         raw_img = f"raw_{i}.jpg"
         sub_img = f"sub_{i}.jpg"
         clip_file = f"clip_{i}.mp4"
 
-        await generer_audio(scene["texte"], voix_cfg, audio_file)
+        await generer_audio(scene["texte"], voix_cfg, voix_brute)
+        mixer_voix_et_sfx(voix_brute, scene.get("sfx", "aucun"), audio_file)
         duree = obtenir_duree_audio(audio_file)
         telecharger_image(scene["prompt"], i, raw_img)
         incruster_sous_titres(raw_img, sub_img, scene["texte"], voix_cfg["couleur"])
@@ -252,14 +329,14 @@ async def main():
     video_finale = "sketch_final.mp4"
     assembler_video(clips, video_finale)
 
-    description = f"{sketch['titre']}\n\n{sketch['hashtags']}"
+    hashtags = sketch.get("hashtags", "#Humour #CartoonFootAndBean #Comedie #ReelsFR")
+    description = f"{sketch['titre']}\n\n{hashtags}"
     publier_facebook(video_finale, sketch["titre"], description)
 
-    deja_vus.append(sketch["id"])
-    sauvegarder_memoire(deja_vus)
+    historique.append(sketch["titre"])
+    sauvegarder_memoire(historique)
     print("Publication terminee avec succes !")
-
 
 if __name__ == "__main__":
     asyncio.run(main())
-  
+    
