@@ -270,7 +270,7 @@ def publier_facebook(video_path, titre, description):
     if not FB_PAGE_ID or not FB_PAGE_TOKEN:
         print("Identifiants Facebook manquants.")
         return False
-    url = "/".join(["https:/", "https://facebook.com", "v19.0", FB_PAGE_ID, "videos"])
+        url = "/".join(["https:/", "graph-video" + ".facebook.com", "v19.0", FB_PAGE_ID, "videos"])
     with open(video_path, "rb") as vf:
         files = {"source": ("cartoon_foot_bean.mp4", vf, "video/mp4")}
         data = {
