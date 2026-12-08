@@ -67,12 +67,12 @@ Crée une histoire drôle et vivante en français sur le thème : "{theme}".
 Titres déjà utilisés à éviter : {historique[-10:]}.
 
 Contraintes strictes :
-1. L'histoire doit contenir exactement 20 scènes courtes (pour une vidéo totale de 1 minute 20 à 2 minutes).
+1. L'histoire doit contenir exactement 12 scènes (environ 7 à 8 secondes par scène pour une vidéo totale de 1 minute 25 à 1 minute 40).
 2. Il doit y avoir 3 ou 4 personnages différents qui interviennent (rôles possibles : "narrateur", "homme1", "femme", "homme2").
 3. Chaque scène doit avoir :
    - "role": parmi ["narrateur", "homme1", "femme", "homme2"]
-   - "texte": 1 à 2 phrases courtes et expressives en français (12 à 16 mots max par scène, sans guillemets internes ni emoji).
-   - "image_prompt": description visuelle concise en ANGLAIS (max 25 mots) illustrant EXACTEMENT l'action.
+   - "texte": 2 phrases naturelles et expressives en français (environ 18 à 24 mots par scène, sans guillemets internes ni emoji).
+   - "image_prompt": description visuelle précise en ANGLAIS (max 25 mots) illustrant EXACTEMENT l'action.
      STYLE : "2D cartoon style Mr Bean The Animated Series, bold black outlines, detailed background with houses, trees, sky, street or detailed interior, no solid plain background".
    - "sfx": parmi ["aucun", "sifflet", "choc", "klaxon", "alerte", "magie", "pas", "applaudissements"].
 
@@ -108,8 +108,6 @@ Réponds UNIQUEMENT au format JSON valide :
                     texte_json = data["candidates"][0]["content"]["parts"][0]["text"]
                     print(f"[OK] Scénario généré avec {modele}")
                     return json.loads(texte_json)
-                else:
-                    print(f"[INFO] {modele} indisponible ({resp.status_code}), essai suivant...")
             except Exception as e:
                 print(f"[INFO] Erreur {modele} : {e}")
 
@@ -125,56 +123,45 @@ Réponds UNIQUEMENT au format JSON valide :
 def generer_image_gemini_hd(index, prompt_scene):
     chemin_img = os.path.join(WORK_DIR, f"scene_{index:02d}.jpg")
     prompt_complet = (
-        f"{prompt_scene}. Style: 2D cartoon animation like Mr Bean The Animated Series, "
-        "bold clean black outlines, rich detailed background with houses, nature, trees, sky, "
-        "grass, street, or detailed indoor environment, NO plain solid color background, "
-        "vibrant colors, sharp high definition, vertical 9:16 framing, no text, no watermark."
+        f"{prompt_scene}, 2D cartoon animation style Mr Bean The Animated Series, "
+        "bold black outlines, rich detailed background with houses, nature, trees, blue sky, "
+        "street or detailed indoor room, no solid plain color background, vibrant colors, sharp HD"
     )
-
-    if GEMINI_API_KEY:
-        domaine_google = "".join(["generativelanguage", ".", "googleapis", ".", "com"])
-        for modele_img in ["gemini-3.1-flash-image", "gemini-2.5-flash-image"]:
-            try:
-                url_gemini_img = f"https://{domaine_google}/v1beta/models/{modele_img}:generateContent?key={GEMINI_API_KEY}"
-                payload = {
-                    "contents": [{"parts": [{"text": prompt_complet}]}],
-                    "generationConfig": {
-                        "responseModalities": ["IMAGE"],
-                        "imageConfig": {"aspectRatio": "9:16"}
-                    }
-                }
-                resp = requests.post(url_gemini_img, json=payload, timeout=45)
-                if resp.status_code == 200:
-                    parts = resp.json()["candidates"][0]["content"]["parts"]
-                    for part in parts:
-                        if "inlineData" in part:
-                            img_bytes = base64.b64decode(part["inlineData"]["data"])
-                            img = Image.open(BytesIO(img_bytes)).convert("RGB")
-                            img = img.resize((1080, 1920), Image.Resampling.LANCZOS)
-                            img = ImageEnhance.Sharpness(img).enhance(1.25)
-                            img.save(chemin_img, "JPEG", quality=95)
-                            print(f"[OK] Image HD {index+1} générée via {modele_img}")
-                            return chemin_img
-                elif resp.status_code == 429:
-                    print(f"Quota minute atteint sur scène {index+1}, pause de 15s...")
-                    time.sleep(15)
-                else:
-                    print(f"[INFO] {modele_img} code {resp.status_code} scène {index+1}")
-            except Exception as e:
-                print(f"[INFO] Erreur {modele_img} scène {index+1} : {e}")
-
     encoded = urllib.parse.quote(prompt_complet)
-    seed = random.randint(1, 999999)
     domaine_poll_img = "".join(["image", ".", "pollinations", ".", "ai"])
-    url_fb = f"https://{domaine_poll_img}/prompt/{encoded}?width=576&height=1024&seed={seed}"
-    resp = requests.get(url_fb, timeout=60)
-    img = Image.open(BytesIO(resp.content)).convert("RGB")
-    w, h = img.size
-    img = img.crop((0, 0, w, int(h * 0.92)))
-    img = img.resize((1080, 1920), Image.Resampling.LANCZOS)
-    img = ImageEnhance.Sharpness(img).enhance(1.3)
-    img.save(chemin_img, "JPEG", quality=95)
-    print(f"[OK] Image {index+1} générée via secours Pollinations")
+
+    for tentative in range(1, 5):
+        seed = random.randint(1000, 999999)
+        # 576x1024 = 589 824 pixels (respecte le plafond exact de 768x768 = 589 824 px de Pollinations !)
+        url_img = f"https://{domaine_poll_img}/prompt/{encoded}?width=576&height=1024&seed={seed}&safe=false"
+        try:
+            resp = requests.get(url_img, timeout=60)
+            content_type = resp.headers.get("Content-Type", "")
+            if resp.status_code == 200 and "image" in content_type and len(resp.content) > 10000:
+                img = Image.open(BytesIO(resp.content)).convert("RGB")
+                w, h = img.size
+                # Recadrage propre du bas pour retirer le petit logo pollinations.ai tout en gardant le ratio 9:16
+                crop_h = int(h * 0.93)
+                crop_w = int(crop_h * 9 / 16)
+                left = max(0, (w - crop_w) // 2)
+                img = img.crop((left, 0, left + crop_w, crop_h))
+                # Upscale haute netteté vers Full HD 1080x1920
+                img = img.resize((1080, 1920), Image.Resampling.LANCZOS)
+                img = ImageEnhance.Sharpness(img).enhance(1.35)
+                img = ImageEnhance.Contrast(img).enhance(1.06)
+                img.save(chemin_img, "JPEG", quality=95)
+                print(f"[OK] Image HD {index+1} générée (essai {tentative})")
+                return chemin_img
+            else:
+                print(f"[ATTENTE] Scène {index+1} essai {tentative} (status {resp.status_code}), pause 48s...")
+                time.sleep(48)
+        except Exception as e:
+            print(f"[ATTENTE] Erreur réseau scène {index+1} essai {tentative} ({e}), pause 48s...")
+            time.sleep(48)
+
+    # Image de secours colorée si l'API externe est totalement hors ligne
+    img = Image.new("RGB", (1080, 1920), (135, 206, 235))
+    img.save(chemin_img, "JPEG", quality=90)
     return chemin_img
 
 async def generer_tous_audios(scenes):
@@ -186,7 +173,7 @@ async def generer_tous_audios(scenes):
         texte = sc.get("texte", "Quelle journée incroyable !")
         chemin_mp3 = os.path.join(WORK_DIR, f"voix_{i:02d}.mp3")
         chemins.append(chemin_mp3)
-        communicate = edge_tts.Communicate(texte, voix, rate="+4%")
+        communicate = edge_tts.Communicate(texte, voix, rate="+2%")
         taches.append(communicate.save(chemin_mp3))
     await asyncio.gather(*taches)
     return chemins
