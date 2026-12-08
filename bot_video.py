@@ -159,14 +159,29 @@ def generer_bruitage(type_bruit, chemin_wav):
     ]
     subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return chemin_wav if os.path.exists(chemin_wav) else None
-    def generer_visuel_anime(prompt, index):
- chemin_mp4, chemin_img = os.path.join(WORK_DIR, f"raw_clip_{index}.mp4"), os.path.join(WORK_DIR, f"scene_{index}.jpg")
- url_img = "/".join(["https:/", "image.pollinations.ai", "prompt", urllib.parse.quote(prompt[:180])]) + f"?width=768&height=768&seed={random.randint(1,99999)}&safe=false"
- time.sleep(46); r = requests.get(url_img, timeout=60)
- open(chemin_img, "wb").write(r.content) if (r.status_code == 200 and len(r.content) > 5000) else None
- subprocess.run([FFMPEG_BIN, "-y", "-f", "lavfi", "-i", "color=c=0x1a472a:s=1080x1920:d=5", "-r", "30", "-c:v", "libx264", "-pix_fmt", "yuv420p", chemin_mp4], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) if not os.path.exists(chemin_img) else None
- if not os.path.exists(chemin_img): return chemin_mp4
 
+def telecharger_image_safe(url_img, chemin_img):
+    try:
+        time.sleep(46)
+        r = requests.get(url_img, timeout=60)
+        if r.status_code == 200 and "image" in r.headers.get("Content-Type", "") and len(r.content) > 5000:
+            with open(chemin_img, "wb") as f:
+                f.write(r.content)
+            return True
+    except Exception as e:
+        print(f"Erreur image : {e}")
+    return False
+
+def generer_visuel_anime(prompt, index):
+    chemin_mp4 = os.path.join(WORK_DIR, f"raw_clip_{index}.mp4")
+    chemin_img = os.path.join(WORK_DIR, f"scene_{index}.jpg")
+    prompt_court = urllib.parse.quote(prompt[:180])
+    url_img = "/".join(["https:/", "image.pollinations.ai", "prompt", prompt_court]) + f"?width=768&height=768&seed={random.randint(1,99999)}&safe=false"
+    print(f"Génération image Pollinations scène {index}...")
+    ok = telecharger_image_safe(url_img, chemin_img)
+    if not ok:
+        subprocess.run([FFMPEG_BIN, "-y", "-f", "lavfi", "-i", "color=c=0x1a472a:s=1080x1920:d=5", "-r", "30", "-c:v", "libx264", "-pix_fmt", "yuv420p", chemin_mp4], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return chemin_mp4
     zoom_expr = "min(zoom+0.0018,1.18)" if index % 2 == 0 else "max(1.18-0.0018*on,1.0)"
     cmd = [
         FFMPEG_BIN, "-y",
@@ -182,7 +197,6 @@ def generer_bruitage(type_bruit, chemin_wav):
 def monter_scene(index, clip_brut, audio_voix, audio_bruit, duree_cible):
     chemin_scene = os.path.join(WORK_DIR, f"scene_finale_{index}.mp4")
     duree_finale = max(duree_cible + 0.6, 5.0)
-
     chemin_audio_mix = os.path.join(WORK_DIR, f"mix_{index}.wav")
     if audio_bruit and os.path.exists(audio_bruit):
         cmd_audio = [
@@ -203,7 +217,6 @@ def monter_scene(index, clip_brut, audio_voix, audio_bruit, duree_cible):
             chemin_audio_mix,
         ]
     subprocess.run(cmd_audio, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-
     cmd_video = [
         FFMPEG_BIN, "-y",
         "-stream_loop", "-1",
@@ -224,7 +237,6 @@ def assembler_video_finale(liste_scenes, sortie_mp4):
     with open(fichier_liste, "w", encoding="utf-8") as f:
         for sc in liste_scenes:
             f.write(f"file '{os.path.abspath(sc)}'\n")
-
     ambiance_wav = os.path.join(WORK_DIR, "ambiance.wav")
     cmd_amb = [
         FFMPEG_BIN, "-y",
@@ -234,14 +246,12 @@ def assembler_video_finale(liste_scenes, sortie_mp4):
         ambiance_wav,
     ]
     subprocess.run(cmd_amb, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-
     temp_concat = os.path.join(WORK_DIR, "temp_concat.mp4")
     subprocess.run(
         [FFMPEG_BIN, "-y", "-f", "concat", "-safe", "0", "-i", fichier_liste, "-c", "copy", temp_concat],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
-
     cmd_final = [
         FFMPEG_BIN, "-y",
         "-i", temp_concat,
@@ -260,8 +270,7 @@ def publier_facebook(video_path, titre, description):
     if not FB_PAGE_ID or not FB_PAGE_TOKEN:
         print("Identifiants Facebook manquants.")
         return False
-
-    url = "/".join(["https:/", "graph-video.facebook.com", "v19.0", FB_PAGE_ID, "videos"])
+    url = "/".join(["https:/", "https://facebook.com", "v19.0", FB_PAGE_ID, "videos"])
     with open(video_path, "rb") as vf:
         files = {"source": ("cartoon_foot_bean.mp4", vf, "video/mp4")}
         data = {
@@ -270,35 +279,28 @@ def publier_facebook(video_path, titre, description):
             "description": description,
         }
         resp = requests.post(url, data=data, files=files, timeout=180)
-
     print("Réponse Facebook :", resp.status_code, resp.text)
     return resp.status_code == 200
 
 def main():
     titres_vus = charger_json(MEMOIRE_FILE, [])
     stars_data = charger_json(STARS_FILE, {})
-
     scenario = generer_scenario(titres_vus, stars_data)
     titre = scenario.get("titre", "Cartoon Foot & Bean")
     description = scenario.get("description_fb", "#CartoonFoot #Humour")
     scenes = scenario.get("scenes", [])
-
     print(f"Scénario retenu : {titre} ({len(scenes)} scènes)")
     clips_montes = []
-
     for i, sc in enumerate(scenes):
         voix_mp3 = os.path.join(WORK_DIR, f"voix_{i}.mp3")
         asyncio.run(_synthetiser_voix(sc["texte_fr"], sc.get("voix", "narrateur"), voix_mp3))
         duree_voix = obtenir_duree(voix_mp3)
-
         bruit_wav = os.path.join(WORK_DIR, f"bruit_{i}.wav")
         bruit_ok = generer_bruitage(sc.get("bruitage", "aucun"), bruit_wav)
-
         clip_brut = generer_visuel_anime(sc["prompt_video"], i)
         clip_monte = monter_scene(i, clip_brut, voix_mp3, bruit_ok, duree_voix)
         if os.path.exists(clip_monte):
             clips_montes.append(clip_monte)
-
     video_finale = os.path.join(WORK_DIR, "output_final.mp4")
     if clips_montes and assembler_video_finale(clips_montes, video_finale):
         print(f"Vidéo finale assemblée ({obtenir_duree(video_finale):.1f}s)")
