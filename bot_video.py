@@ -166,8 +166,8 @@ def generer_bruitage(type_bruit, chemin_wav):
         prompt_court = urllib.parse.quote(prompt[:180])
         url_img = "/".join(["https:/", "image.pollinations.ai", "prompt", prompt_court]) + f"?width=768&height=768&seed={random.randint(1,99999)}&safe=false"
 
-        try:
-            time.sleep(46)
+            try:
+        time.sleep(46)
         print(f"Génération image Pollinations scène {index}...")
         r = requests.get(url_img, timeout=60)
         if r.status_code == 200 and "image" in r.headers.get("Content-Type", "") and len(r.content) > 5000:
