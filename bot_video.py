@@ -27,6 +27,7 @@ FB_PAGE_TOKEN = os.environ.get("FB_COMEDIE_PAGE_TOKEN", "").strip()
 WORK_DIR = "/tmp/cartoon_gemini_hd"
 os.makedirs(WORK_DIR, exist_ok=True)
 
+# 4 voix françaises distinctes
 VOIX_ROLES = {
     "narrateur": "fr-FR-RemyMultilingualNeural",
     "homme1": "fr-FR-HenriNeural",
@@ -91,8 +92,8 @@ Réponds UNIQUEMENT au format JSON valide :
 }}
 """
     if GEMINI_API_KEY:
-        hote = "https://googleapis.com"
-        url = f"https://{hote}/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
+        domaine_google = "".join(["generativelanguage", ".", "googleapis", ".", "com"])
+        url = f"https://{domaine_google}/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
         payload = {
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {
@@ -108,7 +109,8 @@ Réponds UNIQUEMENT au format JSON valide :
         else:
             print(f"[AVERTISSEMENT Gemini Texte] {resp.status_code} : {resp.text}")
 
-    url_fallback = "https://pollinations.ai"
+    domaine_poll_txt = "".join(["text", ".", "pollinations", ".", "ai"])
+    url_fallback = f"https://{domaine_poll_txt}/openai"
     resp = requests.post(url_fallback, json={
         "messages": [{"role": "user", "content": prompt}],
         "jsonMode": True
@@ -126,10 +128,10 @@ def generer_image_gemini_hd(index, prompt_scene):
     )
 
     if GEMINI_API_KEY:
-        hote = "https://googleapis.com"
+        domaine_google = "".join(["generativelanguage", ".", "googleapis", ".", "com"])
         for essai in range(2):
             try:
-                url_gemini_img = f"https://{hote}/v1beta/models/gemini-2.5-flash-image:generateContent?key={GEMINI_API_KEY}"
+                url_gemini_img = f"https://{domaine_google}/v1beta/models/gemini-2.5-flash-image:generateContent?key={GEMINI_API_KEY}"
                 payload = {
                     "contents": [{"parts": [{"text": prompt_complet}]}],
                     "generationConfig": {
@@ -160,7 +162,7 @@ def generer_image_gemini_hd(index, prompt_scene):
                 break
 
         try:
-            url_imagen = f"https://{hote}/v1beta/models/imagen-3.0-generate-002:predict?key={GEMINI_API_KEY}"
+            url_imagen = f"https://{domaine_google}/v1beta/models/imagen-3.0-generate-002:predict?key={GEMINI_API_KEY}"
             payload = {
                 "instances": [{"prompt": prompt_complet}],
                 "parameters": {"sampleCount": 1, "aspectRatio": "9:16"}
@@ -179,7 +181,8 @@ def generer_image_gemini_hd(index, prompt_scene):
 
     encoded = urllib.parse.quote(prompt_complet)
     seed = random.randint(1, 999999)
-    url_fb = f"https://pollinations.ai{encoded}?width=576&height=1024&seed={seed}"
+    domaine_poll_img = "".join(["image", ".", "pollinations", ".", "ai"])
+    url_fb = f"https://{domaine_poll_img}/prompt/{encoded}?width=576&height=1024&seed={seed}"
     resp = requests.get(url_fb, timeout=60)
     img = Image.open(BytesIO(resp.content)).convert("RGB")
     w, h = img.size
@@ -309,8 +312,8 @@ def publier_facebook(chemin_video, titre, description):
         print("Identifiants Facebook manquants.")
         return False
 
-    hote_fb = "https://facebook.com"
-    url = f"https://{hote_fb}/v20.0/{FB_PAGE_ID}/videos"
+    domaine_fb = "".join(["graph-video", ".", "facebook", ".", "com"])
+    url = f"https://{domaine_fb}/v20.0/{FB_PAGE_ID}/videos"
     with open(chemin_video, "rb") as video_file:
         files = {"source": ("cartoon_gemini_hd.mp4", video_file, "video/mp4")}
         data = {
