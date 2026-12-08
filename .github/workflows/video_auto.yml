@@ -32,7 +32,7 @@ jobs:
       - name: Sauvegarde de l'historique videos_vues.json
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@https://github.com"
+          git config user.email "bot@cartoon-auto.local"
           git add videos_vues.json
           git commit -m "Ajout nouvelle vidéo Gemini HD à l'historique" || exit 0
           git push
