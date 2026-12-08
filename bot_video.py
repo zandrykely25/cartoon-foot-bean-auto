@@ -160,22 +160,22 @@ def generer_bruitage(type_bruit, chemin_wav):
     subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return chemin_wav if os.path.exists(chemin_wav) else None
     def generer_visuel_anime(prompt, index):
-        chemin_mp4 = os.path.join(WORK_DIR, f"raw_clip_{index}.mp4")
-        chemin_img = os.path.join(WORK_DIR, f"scene_{index}.jpg")
+    chemin_mp4 = os.path.join(WORK_DIR, f"raw_clip_{index}.mp4")
+    chemin_img = os.path.join(WORK_DIR, f"scene_{index}.jpg")
 
-        prompt_court = urllib.parse.quote(prompt[:180])
-        url_img = "/".join(["https:/", "image.pollinations.ai", "prompt", prompt_court]) + f"?width=768&height=768&seed={random.randint(1,99999)}&safe=false"
+    prompt_court = urllib.parse.quote(prompt[:180])
+    url_img = "/".join(["https:/", "image.pollinations.ai", "prompt", prompt_court]) + f"?width=768&height=768&seed={random.randint(1,99999)}&safe=false"
 
     try:
         time.sleep(46)
-            print(f"Génération image Pollinations scène {index}...")
-            r = requests.get(url_img, timeout=60)
-            if r.status_code == 200 and "image" in r.headers.get("Content-Type", "") and len(r.content) > 5000:
-                with open(chemin_img, "wb") as f:
-                    f.write(r.content)
-                print(f"Succès image scène {index}")
-            else:
-                print(f"Pollinations statut {r.status_code} scène {index}")
+        print(f"Génération image Pollinations scène {index}...")
+        r = requests.get(url_img, timeout=60)
+        if r.status_code == 200 and "image" in r.headers.get("Content-Type", "") and len(r.content) > 5000:
+            with open(chemin_img, "wb") as f:
+                f.write(r.content)
+            print(f"Succès image scène {index}")
+        else:
+            print(f"Pollinations statut {r.status_code} scène {index}")
     except Exception as e:
         print(f"Erreur image scène {index} : {e}")
 
