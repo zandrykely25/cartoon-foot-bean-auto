@@ -1,4 +1,4 @@
-name: Auto Video Cartoon Foot & Bean
+name: Cartoon Foot & Bean Auto Gemini HD
 
 on:
   workflow_dispatch:
@@ -7,32 +7,32 @@ permissions:
   contents: write
 
 jobs:
-  build-and-post:
+  build-and-publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Récupérer le dépôt
+      - name: Récupération du dépôt
         uses: actions/checkout@v4
 
-      - name: Installer Python
+      - name: Configuration de Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Installer les dépendances
+      - name: Installation rapide des dépendances
         run: |
-          pip install --upgrade pip
-          pip install requests edge-tts imageio-ffmpeg
+          pip install --quiet requests edge-tts imageio-ffmpeg pillow
 
-      - name: Générer et publier la vidéo
+      - name: Génération et Publication Vidéo HD via Gemini
         env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FB_COMEDIE_PAGE_ID: ${{ secrets.FB_COMEDIE_PAGE_ID }}
           FB_COMEDIE_PAGE_TOKEN: ${{ secrets.FB_COMEDIE_PAGE_TOKEN }}
         run: python bot_video.py
 
-      - name: Sauvegarder la mémoire videos_vues.json
+      - name: Sauvegarde de l'historique videos_vues.json
         run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
           git add videos_vues.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Mise à jour videos_vues.json" && git push)
-          
+          git commit -m "Ajout nouvelle vidéo Gemini HD à l'historique" || exit 0
+          git push
