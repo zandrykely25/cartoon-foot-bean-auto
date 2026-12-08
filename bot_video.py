@@ -71,11 +71,10 @@ Contraintes strictes :
 2. Il doit y avoir 3 ou 4 personnages différents qui interviennent (rôles possibles : "narrateur", "homme1", "femme", "homme2").
 3. Chaque scène doit avoir :
    - "role": parmi ["narrateur", "homme1", "femme", "homme2"]
-   - "texte": 1 à 2 phrases naturelles et expressives en français (environ 12 à 18 mots par scène, sans aucun emoji).
-   - "image_prompt": description visuelle détaillée en ANGLAIS pour illustrer EXACTEMENT ce que dit le texte.
-     STYLE OBLIGATOIRE : "2D cartoon illustration in the style of Mr Bean The Animated Series, bold black outlines, expressive funny characters".
-     DÉCOR OBLIGATOIRE : Décrire un décor complet et riche (houses, street, green grass, blue sky with clouds, trees, detailed room interior, stadium, shops, etc.). JAMAIS de fond uni bleu ou jaune.
-   - "sfx": un effet sonore parmi ["aucun", "sifflet", "choc", "klaxon", "alerte", "magie", "pas", "applaudissements"].
+   - "texte": 1 à 2 phrases courtes et expressives en français (12 à 16 mots max par scène, sans guillemets internes ni emoji).
+   - "image_prompt": description visuelle concise en ANGLAIS (max 25 mots) illustrant EXACTEMENT l'action.
+     STYLE : "2D cartoon style Mr Bean The Animated Series, bold black outlines, detailed background with houses, trees, sky, street or detailed interior, no solid plain background".
+   - "sfx": parmi ["aucun", "sifflet", "choc", "klaxon", "alerte", "magie", "pas", "applaudissements"].
 
 Réponds UNIQUEMENT au format JSON valide :
 {{
@@ -93,21 +92,26 @@ Réponds UNIQUEMENT au format JSON valide :
 """
     if GEMINI_API_KEY:
         domaine_google = "".join(["generativelanguage", ".", "googleapis", ".", "com"])
-        url = f"https://{domaine_google}/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
-        payload = {
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {
-                "responseMimeType": "application/json",
-                "temperature": 0.85
-            }
-        }
-        resp = requests.post(url, json=payload, timeout=45)
-        if resp.status_code == 200:
-            data = resp.json()
-            texte_json = data["candidates"][0]["content"]["parts"][0]["text"]
-            return json.loads(texte_json)
-        else:
-            print(f"[AVERTISSEMENT Gemini Texte] {resp.status_code} : {resp.text}")
+        for modele in ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-2.5-flash-lite"]:
+            try:
+                url = f"https://{domaine_google}/v1beta/models/{modele}:generateContent?key={GEMINI_API_KEY}"
+                payload = {
+                    "contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {
+                        "responseMimeType": "application/json",
+                        "maxOutputTokens": 4096
+                    }
+                }
+                resp = requests.post(url, json=payload, timeout=45)
+                if resp.status_code == 200:
+                    data = resp.json()
+                    texte_json = data["candidates"][0]["content"]["parts"][0]["text"]
+                    print(f"[OK] Scénario généré avec {modele}")
+                    return json.loads(texte_json)
+                else:
+                    print(f"[INFO] {modele} indisponible ({resp.status_code}), essai suivant...")
+            except Exception as e:
+                print(f"[INFO] Erreur {modele} : {e}")
 
     domaine_poll_txt = "".join(["text", ".", "pollinations", ".", "ai"])
     url_fallback = f"https://{domaine_poll_txt}/openai"
@@ -129,9 +133,9 @@ def generer_image_gemini_hd(index, prompt_scene):
 
     if GEMINI_API_KEY:
         domaine_google = "".join(["generativelanguage", ".", "googleapis", ".", "com"])
-        for essai in range(2):
+        for modele_img in ["gemini-3.1-flash-image", "gemini-2.5-flash-image"]:
             try:
-                url_gemini_img = f"https://{domaine_google}/v1beta/models/gemini-2.5-flash-image:generateContent?key={GEMINI_API_KEY}"
+                url_gemini_img = f"https://{domaine_google}/v1beta/models/{modele_img}:generateContent?key={GEMINI_API_KEY}"
                 payload = {
                     "contents": [{"parts": [{"text": prompt_complet}]}],
                     "generationConfig": {
@@ -149,35 +153,15 @@ def generer_image_gemini_hd(index, prompt_scene):
                             img = img.resize((1080, 1920), Image.Resampling.LANCZOS)
                             img = ImageEnhance.Sharpness(img).enhance(1.25)
                             img.save(chemin_img, "JPEG", quality=95)
-                            print(f"[OK] Image HD {index+1} générée via Gemini 2.5 Flash Image")
+                            print(f"[OK] Image HD {index+1} générée via {modele_img}")
                             return chemin_img
                 elif resp.status_code == 429:
                     print(f"Quota minute atteint sur scène {index+1}, pause de 15s...")
                     time.sleep(15)
                 else:
-                    print(f"Gemini Flash Image code {resp.status_code} scène {index+1}")
-                    break
+                    print(f"[INFO] {modele_img} code {resp.status_code} scène {index+1}")
             except Exception as e:
-                print(f"Erreur Gemini Flash Image scène {index+1} : {e}")
-                break
-
-        try:
-            url_imagen = f"https://{domaine_google}/v1beta/models/imagen-3.0-generate-002:predict?key={GEMINI_API_KEY}"
-            payload = {
-                "instances": [{"prompt": prompt_complet}],
-                "parameters": {"sampleCount": 1, "aspectRatio": "9:16"}
-            }
-            resp = requests.post(url_imagen, json=payload, timeout=45)
-            if resp.status_code == 200:
-                b64 = resp.json()["predictions"][0]["bytesBase64Encoded"]
-                img = Image.open(BytesIO(base64.b64decode(b64))).convert("RGB")
-                img = img.resize((1080, 1920), Image.Resampling.LANCZOS)
-                img = ImageEnhance.Sharpness(img).enhance(1.25)
-                img.save(chemin_img, "JPEG", quality=95)
-                print(f"[OK] Image HD {index+1} générée via Imagen 3")
-                return chemin_img
-        except Exception as e:
-            print(f"Imagen 3 scène {index+1} erreur : {e}")
+                print(f"[INFO] Erreur {modele_img} scène {index+1} : {e}")
 
     encoded = urllib.parse.quote(prompt_complet)
     seed = random.randint(1, 999999)
